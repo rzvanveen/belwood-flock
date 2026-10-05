@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yellow ear tag, the same mark as the app header -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="1.9" android:scaleY="1.9" android:translateX="21.7" android:translateY="21.7">
+        <path
+            android:fillColor="@color/tag_yellow"
+            android:strokeColor="@color/tag_edge"
+            android:strokeWidth="1"
+            android:fillType="evenOdd"
+            android:pathData="M8,5h18a3,3 0,0 1,3 3v12a9,9 0,0 1,-9 9h-6a9,9 0,0 1,-9 -9V8a3,3 0,0 1,3 -3z M14.7,10a2.3,2.3 0,1 0,4.6 0a2.3,2.3 0,1 0,-4.6 0z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="@color/pasture"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:pathData="M11.5,18h11M11.5,22h7" />
+    </group>
+</vector>

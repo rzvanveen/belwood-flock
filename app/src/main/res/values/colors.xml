@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pasture">#2D6A4C</color>
+    <color name="tag_yellow">#F2C426</color>
+    <color name="tag_edge">#D6A90F</color>
+    <color name="bg_light">#EDF0EA</color>
+    <color name="bg_dark">#111915</color>
+</resources>

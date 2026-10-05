@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2d6a4c">
+<title>Belwood Hills Flock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a phone-first field app. Sticky header, one scrolling column, bottom tab bar; widens to a centred 960px column on desktop. Ear-tag yellow marks every sheep ID. */
+:root{
+  --bg:#edf0ea; --surface:#fbfcf9; --surface-2:#e2e7de; --ink:#1c2620; --muted:#5a685e; --line:#cdd5c8;
+  --accent:#2d6a4c; --accent-ink:#ffffff; --tag:#f2c426; --tag-ink:#2b2405; --tag-edge:#d6a90f;
+  --good:#2b7a4b; --warn:#a86b12; --bad:#b0412b; --good-bg:#dcefe2; --warn-bg:#f7ead2; --bad-bg:#f6ddd6;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif; --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111915; --surface:#18221d; --surface-2:#213029; --ink:#e4ebe5; --muted:#97a89c; --line:#2c3b33;
+  --accent:#7cc49c; --accent-ink:#0d1a13; --tag:#e5b91c; --tag-ink:#231d03; --tag-edge:#b8920f;
+  --good:#6ec491; --warn:#e3a84d; --bad:#ec806a; --good-bg:#1d3628; --warn-bg:#3a2e17; --bad-bg:#3d221c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111915; --surface:#18221d; --surface-2:#213029; --ink:#e4ebe5; --muted:#97a89c; --line:#2c3b33;
+  --accent:#7cc49c; --accent-ink:#0d1a13; --tag:#e5b91c; --tag-ink:#231d03; --tag-edge:#b8920f;
+  --good:#6ec491; --warn:#e3a84d; --bad:#ec806a; --good-bg:#1d3628; --warn-bg:#3a2e17; --bad-bg:#3d221c; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;-webkit-tap-highlight-color:transparent}
+html{padding-top:env(safe-area-inset-top,0px)}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:16px/1.45 var(--f-body);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding-inline:16px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h2{font-size:1.15rem;font-weight:750;font-stretch:112%}
+h3{font-size:.95rem;font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.num{font-variant-numeric:tabular-nums}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{font-size:1.15rem;font-weight:800;font-stretch:118%;letter-spacing:.01em;white-space:nowrap}
+.brand small{display:block;font-family:var(--f-body);font-weight:600;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sync{background:none;border:0;cursor:pointer;margin-left:auto;font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--good)}.dot.bad{background:var(--bad)}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{background:none;border:0;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.74rem;font-weight:600;color:var(--muted);cursor:pointer}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+
+main{padding-block:16px 24px;display:flex;flex-direction:column;gap:22px}
+section.block{display:flex;flex-direction:column;gap:10px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec-head .muted{font-size:.85rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:14px}
+
+/* ear tag */
+.tag{display:inline-flex;align-items:baseline;gap:1px;font-family:var(--f-mono);font-weight:500;background:var(--tag);color:var(--tag-ink);border:1px solid var(--tag-edge);border-radius:6px 6px 10px 10px;padding:1px 7px 2px;font-size:.78rem;line-height:1.3;white-space:nowrap}
+.tag b{font-weight:600;font-size:1.05em}
+.tag .pre{opacity:.62}
+.tag.lg{font-size:1rem;padding:3px 10px 4px}
+a.tag,button.tag{cursor:pointer;text-decoration:none}
+
+.pill{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer}
+.kpi .v{font-family:var(--f-display);font-weight:800;font-stretch:110%;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:.8rem;color:var(--muted);font-weight:600}
+.kpi.flag .v{color:var(--warn)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+
+/* ranked lists */
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:22px auto 1fr auto;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);cursor:pointer}
+.rank li:first-child{border-top:0}
+.rank .n{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.rank .why{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.rank .score{font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 14px 8px;flex-wrap:wrap}
+.card-head p{margin:0}
+.more{background:none;border:0;border-top:1px solid var(--line);width:100%;padding:9px;color:var(--accent);font-weight:700;cursor:pointer;border-radius:0 0 var(--r) var(--r)}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:6px;padding:4px 14px 14px}
+.bar{display:grid;grid-template-columns:minmax(64px,auto) 1fr 44px;gap:8px;align-items:center;font-size:.86rem}
+.bar .track{height:14px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:4px}
+.bar .fill.bad{background:var(--bad)}.bar .fill.warn{background:var(--warn)}
+.bar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:120px;padding:8px 14px 0}
+.cols .c{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}
+.cols .c i{display:block;width:100%;max-width:26px;background:var(--bad);border-radius:3px 3px 0 0;min-height:1px}
+.cols .c span{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.cols-x{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;padding:4px 14px 12px;font-size:.7rem;color:var(--muted);text-align:center}
+
+table.t{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.t th,.t td{padding:7px 8px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t thead th{border-top:0;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.scroll-x{overflow-x:auto}
+
+.stat-rows{display:grid;grid-template-columns:1fr auto;gap:0;padding:0 14px 10px}
+.stat-rows div{padding:6px 0;border-top:1px solid var(--line);font-size:.92rem}
+.stat-rows div:nth-child(-n+2){border-top:0}
+.stat-rows div:nth-child(even){text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* flock list */
+.toolbar{display:flex;flex-direction:column;gap:10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 55px);z-index:10;background:var(--bg);padding-block:4px 8px}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0}
+input[type=text],input[type=search],input[type=date],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row .meta{font-size:.85rem;color:var(--muted);grid-column:1}
+.row .right{grid-row:1 / span 2;grid-column:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.hdots{display:inline-flex;gap:2px}.hdots i{width:7px;height:7px;border-radius:50%;background:var(--surface-2)}.hdots i.on{background:var(--good)}.hdots.low i.on{background:var(--bad)}.hdots.mid i.on{background:var(--warn)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:10px 14px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;text-align:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.tile{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.tile svg{flex:none;width:30px;height:30px;color:var(--accent)}
+.tile strong{display:block;font-family:var(--f-display);font-stretch:108%;font-size:1rem}
+.tile span{font-size:.86rem;color:var(--muted)}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--ink) 45%,transparent);display:flex;align-items:flex-end;justify-content:center}
+.sheet-panel{background:var(--bg);width:100%;max-width:640px;max-height:94%;overflow:auto;border-radius:16px 16px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.sheet{align-items:center}.sheet-panel{border-radius:16px;max-height:90%}}
+.sheet-top{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px;z-index:2}
+.sheet-top h2{flex:1;min-width:0}
+.icon-btn{background:none;border:0;padding:6px;border-radius:8px;cursor:pointer;color:var(--muted);display:inline-flex}
+.icon-btn svg{width:22px;height:22px}
+.sheet-body{display:flex;flex-direction:column;gap:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.facts div{box-shadow:inset -1px -1px 0 var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.facts dt{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.timeline li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.9rem}
+.timeline li:first-child{border-top:0}
+.timeline time{color:var(--muted);font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label,.field .lbl{font-size:.8rem;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.field .hint{font-size:.82rem;min-height:1.2em}
+.hint.ok{color:var(--good)}.hint.bad{color:var(--bad)}
+.form{display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;border:0;background:none;padding:10px 4px;font-weight:700;cursor:pointer;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer}
+.lamb-row{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lamb-row .full{grid-column:1 / -1}
+.empty{padding:28px 18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty svg{width:56px;height:56px;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:60;max-width:90%}
+.note{font-size:.88rem;padding:10px 12px;border-radius:10px;background:var(--surface-2)}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.note.bad{background:var(--bad-bg);color:var(--bad)}
+.litters{display:flex;flex-direction:column;gap:8px}
+.litter{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.litter:first-child{border-top:0}
+.litter .yr{font-family:var(--f-display);font-weight:800;font-stretch:110%}
+.litter .lambs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@media (prefers-reduced-motion:no-preference){.sheet-panel{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+</head><body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 5h18a3 3 0 0 1 3 3v12a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9V8a3 3 0 0 1 3-3z" fill="var(--tag)" stroke="var(--tag-edge)"/><circle cx="17" cy="10" r="2.3" fill="var(--bg)"/><text x="17" y="23" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="8" fill="var(--tag-ink)">BH</text></svg>
+    <div><h1>Belwood Hills</h1><small>Flock records</small></div>
+  </div>
+  <button class="sync" id="sync" type="button" title="Sync now" onclick="sync()"><span class="dot" id="syncDot"></span><span id="syncText">Starting…</span></button>
+</div></header>
+
+<main class="wrap" id="main"></main>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+  <button data-tab="flock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8a3 3 0 0 1 5-2 3 3 0 0 1 5 2 3 3 0 0 1 1 5.5 3 3 0 0 1-4 3H10a3 3 0 0 1-4-3A3 3 0 0 1 7 8z"/><path d="M10 16.5V20M14 16.5V20"/></svg>Flock</button>
+  <button data-tab="record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Record</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Data</button>
+</div></nav>
+
+<div class="sheet" id="sheet" hidden><div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const THIS_YEAR=new Date().getFullYear();
+const yr=d=>d?+String(d).slice(0,4):0;
+const days=(a,b)=>(Date.parse(b)-Date.parse(a))/864e5;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate=d=>{if(!d)return '—';const [y,m,dd]=d.split('-');return `${+dd} ${MONTHS[+m-1]} ${y}`};
+const fmt=n=>Number(n).toLocaleString();
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+const store={get(k,d){try{const v=localStorage.getItem('bh.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bh.'+k,JSON.stringify(v))}catch(e){}}};
+
+function normTag(s){
+  s=String(s||'').trim(); if(!s) return '';
+  if(/^[\d\s-]+$/.test(s)){const d=s.replace(/\D/g,'');
+    if(d.length===9) return `124000-${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`;
+    if(d.length===15&&d.startsWith('124000')) return `124000-${d.slice(6,9)}-${d.slice(9,12)}-${d.slice(12)}`;}
+  return s;
+}
+function toISO(s){s=String(s||'').trim();if(!s)return '';let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return `${m[3]}-${pad(m[1])}-${pad(m[2])}`;m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:''}
+const safeId=t=>/^[A-Za-z0-9_\-.~:@+]{1,200}$/.test(t)&&t!=='.'&&t!=='..';
+
+function tagHTML(t,opts={}){
+  const m=String(t).match(/^124000-(\d{3}-\d{3}-)(\d{3,4})$/);
+  const inner=m?`<span class="pre">${m[1]}</span><b>${m[2]}</b>`:`<b>${esc(t)}</b>`;
+  const cls='tag'+(opts.lg?' lg':'');
+  return opts.link===false?`<span class="${cls}" title="${esc(t)}">${inner}</span>`:`<button type="button" class="${cls}" data-open="${esc(t)}" title="${esc(t)}">${inner}</button>`;
+}
+
+/* ---------- state ---------- */
+const S={recs:new Map(),scans:{},loaded:false,canWrite:true,
+  tab:store.get('tab','stats'),year:null,filter:store.get('filter','alive'),q:'',sort:'tag',showN:150,stack:[],idx:null};
+const blank=()=>({tag:'',dam:'',dob:'',sex:'',birth:0,castrated:false,health:0,healthDate:'',deworms:0,vacc:0,hoof:0,shipFlag:false,shipped:'',died:'',cause:'',notes:'',log:[],added:'',updated:''});
+const fill=r=>Object.assign(blank(),r);
+const status=r=>r.died?'dead':r.shipped?'shipped':'alive';
+const ageAt=(r,at)=>r.dob?days(r.dob,at||r.died||r.shipped||todayISO())/365.25:null;
+function ageTxt(r){const a=ageAt(r);if(a==null)return 'age ?';if(a<1){const m=Math.max(0,Math.floor(a*12));return m+' mo'}return Math.floor(a)+' y'}
+function kind(r){const a=ageAt(r);const adult=a==null||a>=1;
+  if(r.sex==='F')return adult?'Ewe':'Ewe lamb';
+  if(r.sex==='M')return r.castrated?'Wether':adult?'Ram':'Ram lamb';
+  return adult?'Sheep':'Lamb'}
+const ISSUE=/mastitis|no milk|cull|lame|won.?t look|crazy|worms/i;
+
+/* ---------- derived index ---------- */
+function build(){
+  const all=[...S.recs.values()];const kids=new Map();
+  for(const r of all){if(r.dam){if(!kids.has(r.dam))kids.set(r.dam,[]);kids.get(r.dam).push(r)}}
+  const ys=new Set();all.forEach(r=>{[r.dob,r.died,r.shipped].forEach(d=>{const y=yr(d);if(y>2000)ys.add(y)})});
+  Object.keys(S.scans).forEach(y=>ys.add(+y));
+  const years=[...ys].sort();
+  const adds=all.map(r=>yr(r.added)).filter(y=>y>2000);const start=adds.length?Math.min(...adds):years[0];
+  // a year counts as "tracked lambing" when a good share of that year's births have a mother recorded
+  const tracked=new Set(years.filter(y=>all.filter(r=>yr(r.dob)===y&&r.dam).length>=10));
+  S.idx={all,kids,years,tracked,start,ewe:new Map()};
+  if(!S.year||!years.includes(S.year))S.year=years.includes(THIS_YEAR)?THIS_YEAR:years[years.length-1]||THIS_YEAR;
+}
+function ewe(tag){
+  const I=S.idx;if(I.ewe.has(tag))return I.ewe.get(tag);
+  const lambs=I.kids.get(tag)||[];const by={};
+  lambs.forEach(l=>{const y=yr(l.dob);(by[y]=by[y]||[]).push(l)});
+  const litters=Object.keys(by).sort().map(y=>{const ls=by[y];const size=Math.max(ls.length,...ls.map(l=>+l.birth||0));
+    const lost=ls.filter(l=>l.died&&l.dob&&days(l.dob,l.died)<=60).length;return {year:+y,lambs:ls,size,lost}});
+  const o={lambs,litters,born:litters.reduce((a,l)=>a+l.size,0),tagged:lambs.length,lost:litters.reduce((a,l)=>a+l.lost,0),
+    singles:litters.filter(l=>l.size===1).length,twins:litters.filter(l=>l.size===2).length,trips:litters.filter(l=>l.size>=3).length};
+  o.raised=o.tagged-o.lost;I.ewe.set(tag,o);return o;
+}
+
+/* ---------- sync with the Google Sheet ---------- */
+const CFG={get url(){return store.get('url','')},get pin(){return store.get('pin','')}};
+let outbox=store.get('outbox',[]);
+let syncing=false,lastSync=store.get('lastSync',''),sheetUrl=store.get('sheetUrl',''),syncErr='';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function saveOutbox(){store.set('outbox',outbox)}
+function queue(op){op.id=uid();outbox.push(op);saveOutbox();applyLocal(op);build();updateSync();clearTimeout(queue.t);queue.t=setTimeout(sync,400)}
+function applyLocal(op){
+  if(op.type==='upsert'){const prev=op.oldTag?S.recs.get(op.oldTag):S.recs.get(op.rec.tag);const r=fill(Object.assign({},prev||{},op.rec));r.log=(prev&&prev.log)||[];
+    if(op.oldTag&&op.oldTag!==op.rec.tag){S.recs.delete(op.oldTag);S.recs.forEach(x=>{if(x.dam===op.oldTag)x.dam=op.rec.tag})}S.recs.set(r.tag,r)}
+  else if(op.type==='delete')S.recs.delete(op.tag);
+  else if(op.type==='log'){const r=S.recs.get(op.tag);if(r&&!r.log.some(x=>x.id===op.id))r.log=[...r.log,{d:op.d,t:op.t,id:op.id}]}
+  else if(op.type==='scan'){const y=String(op.year);S.scans[y]=S.scans[y]||{date:op.date,n:{}};S.scans[y].n[op.tag]=op.n;if(op.date)S.scans[y].date=op.date}
+}
+function loadSnapshot(d){
+  const recs=new Map();(d.sheep||[]).forEach(o=>{const r=fill(o);r.log=[];recs.set(r.tag,r)});
+  (d.log||[]).forEach(([dt,t,e])=>{const r=recs.get(t);if(r)r.log.push({d:dt,t:e})});
+  const sc={};(d.scans||[]).forEach(([y,t,n,dt])=>{if(!y)return;const k=String(y);sc[k]=sc[k]||{date:dt,n:{}};sc[k].n[t]=n;if(dt&&!sc[k].date)sc[k].date=dt});
+  S.recs=recs;S.scans=sc;outbox.forEach(applyLocal);S.loaded=true;build();
+}
+async function api(body){
+  const res=await fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pin:CFG.pin},body)),redirect:'follow'});
+  const txt=await res.text();let j;try{j=JSON.parse(txt)}catch(e){throw new Error(txt.includes('<html')?'The web address isn’t a working Apps Script web app':'Unexpected reply from the sheet')}
+  if(!j.ok)throw new Error(j.error==='pin'?'Wrong PIN':j.error||'Sheet error');return j;
+}
+async function sync(){
+  if(!CFG.url||syncing)return;syncing=true;updateSync();
+  try{
+    let data=null;
+    while(outbox.length){const batch=outbox.slice(0,40);data=await api({action:'ops',ops:batch});const done=new Set(data.applied||[]);outbox=outbox.filter(o=>!done.has(o.id));saveOutbox();if(!done.size)break}
+    if(!data)data=await api({action:'all'});
+    try{localStorage.setItem('bh.cache',JSON.stringify({sheep:data.sheep,scans:data.scans,log:data.log}))}catch(e){}
+    if(data.sheetUrl){sheetUrl=data.sheetUrl;store.set('sheetUrl',sheetUrl)}
+    lastSync=new Date().toISOString();store.set('lastSync',lastSync);syncErr='';
+    loadSnapshot(data);render(true);refreshSheet();
+  }catch(e){syncErr=(navigator.onLine===false||e instanceof TypeError)?'offline':(e.message||'error');console.warn(e)}
+  syncing=false;updateSync();
+}
+function ago(iso){if(!iso)return 'never';const m=Math.round((Date.now()-Date.parse(iso))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':fmtDate(iso.slice(0,10))}
+function updateSync(){
+  if(!CFG.url)return setSync('bad','Not connected');
+  const n=outbox.length;
+  if(syncing)return setSync('','Syncing…');
+  if(syncErr==='offline')return setSync('bad',n?`No signal · ${n} to send`:'No signal');
+  if(syncErr)return setSync('bad',n?`${n} not sent · ${syncErr}`:syncErr);
+  setSync(n?'':'ok',n?`${n} change${n>1?'s':''} to send`:`${fmt(S.recs.size)} sheep · ${ago(lastSync)}`);
+}
+function init(){
+  try{const c=JSON.parse(localStorage.getItem('bh.cache')||'null');if(c)loadSnapshot(c)}catch(e){}
+  if(!CFG.url){S.loaded=true;if(S.tab!=='more')S.tab='more'}
+  render();updateSync();sync();
+  setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
+  setInterval(updateSync,30000);
+  window.addEventListener('online',sync);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+}
+function setSync(k,t){$('#syncDot').className='dot '+k;$('#syncText').textContent=t}
+const REC_FIELDS=['tag','dam','dob','sex','birth','castrated','health','healthDate','deworms','vacc','hoof','shipFlag','shipped','died','cause','notes','added','updated'];
+async function saveRec(r,oldTag){
+  r=fill(r);r.updated=new Date().toISOString();
+  const newLog=(r.log||[]).filter(x=>x.isNew);
+  const rec={};REC_FIELDS.forEach(f=>rec[f]=r[f]);
+  queue({type:'upsert',rec,oldTag:oldTag&&oldTag!==r.tag?oldTag:undefined});
+  newLog.forEach(x=>queue({type:'log',tag:r.tag,d:x.d,t:x.t}));
+}
+async function removeRec(tag){queue({type:'delete',tag})}
+function logEntry(r,txt,date){r.log=[...(r.log||[]),{d:date||todayISO(),t:txt,isNew:true}]}
+async function saveMany(list,msg){
+  try{for(const r of list)await saveRec(r);toast(msg+(navigator.onLine===false?' · will send when online':''))}catch(e){toast('Could not save: '+(e.message||'error'));console.error(e)}
+  render(true);
+}
+
+/* ---------- tag lookup ---------- */
+function findTag(q){
+  q=String(q||'').trim();if(!q)return {tag:null,matches:[]};
+  const n=normTag(q);if(S.recs.has(n))return {tag:n,matches:[n]};
+  const d=q.replace(/\D/g,'');if(d.length<2)return {tag:null,matches:[]};
+  const m=[...S.recs.values()].filter(r=>r.tag.replace(/\D/g,'').endsWith(d));
+  if(m.length===1)return {tag:m[0].tag,matches:[m[0].tag]};
+  const alive=m.filter(r=>status(r)==='alive');
+  if(alive.length===1)return {tag:alive[0].tag,matches:m.map(r=>r.tag)};
+  return {tag:null,matches:m.map(r=>r.tag)};
+}
+function describe(t){const r=S.recs.get(t);if(!r)return '';return `${kind(r)} · ${ageTxt(r)} · ${status(r)}`}
+function newTagFrom(q){
+  q=String(q||'').trim();if(!q)return '';const pre=store.get('prefix',guessPrefix());
+  if(/^\d{1,4}$/.test(q)&&pre)return pre+q.padStart(3,'0');
+  return normTag(q);
+}
+function guessPrefix(){const c={};[...S.recs.values()].filter(r=>r.dob).sort((a,b)=>b.dob.localeCompare(a.dob)).slice(0,40).forEach(r=>{const m=r.tag.match(/^(124000-\d{3}-\d{3}-)/);if(m)c[m[1]]=(c[m[1]]||0)+1});
+  return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||'124000-'}
+
+/* ---------- STATS ---------- */
+function statsFor(Y){
+  const all=S.idx.all;const born=all.filter(r=>yr(r.dob)===Y);
+  const died=all.filter(r=>yr(r.died)===Y);const shipped=all.filter(r=>yr(r.shipped)===Y);
+  const dams=new Set(born.filter(r=>r.dam).map(r=>r.dam));
+  let s=0,t=0,tr=0;dams.forEach(d=>{const l=ewe(d).litters.find(x=>x.year===Y);if(!l)return;if(l.size===1)s++;else if(l.size===2)t++;else tr++});
+  const cls=r=>{const a=r.dob?days(r.dob,r.died)/365.25:null;if(a==null)return 'adult';if(a*365.25<=60)return 'newborn';if(a<1)return 'young';return 'adult'};
+  const dc={newborn:0,young:0,adult:0};died.forEach(r=>dc[cls(r)]++);
+  const months=Array(12).fill(0);died.forEach(r=>{months[+r.died.slice(5,7)-1]++});
+  return {born,died,shipped,dams,s,t,tr,dc,months};
+}
+function aliveOn(r,date){return (!r.dob||r.dob<=date)&&!(r.died&&r.died<=date)&&!(r.shipped&&r.shipped<=date)}
+function ewesNoLambs(Y,maxBornYear){
+  const cut=`${Y}-03-01`;
+  return S.idx.all.filter(r=>r.sex==='F'&&r.dob&&yr(r.dob)<=maxBornYear&&aliveOn(r,cut)&&!ewe(r.tag).litters.some(l=>l.year===Y));
+}
+function orphans(){
+  const I=S.idx;return I.all.filter(r=>I.tracked.has(yr(r.dob))&&(!r.dam||!S.recs.has(r.dam)));
+}
+function healthRank(){
+  return S.idx.all.filter(r=>status(r)==='alive'&&r.health>0&&(ageAt(r)??2)>=1).map(r=>{const e=ewe(r.tag);
+    const issue=ISSUE.test(r.notes||'')||(r.log||[]).some(x=>ISSUE.test(x.t));
+    const surv=e.tagged?e.raised/e.tagged:1;
+    const score=r.health*20-Math.max(0,(r.deworms||0)-1)*6-(issue?15:0)+surv*8;
+    return {r,score,issue,e}}).sort((a,b)=>b.score-a.score||a.r.tag.localeCompare(b.r.tag));
+}
+function attention(){
+  return S.idx.all.filter(r=>status(r)==='alive').map(r=>{const why=[];
+    if(r.health&&r.health<=2)why.push('health '+r.health+'/5');
+    if((r.deworms||0)>=3)why.push(r.deworms+' dewormings');
+    const iss=[r.notes,...(r.log||[]).map(x=>x.t)].find(x=>ISSUE.test(x||''));if(iss)why.push(iss);
+    const e=r.sex==='F'?ewe(r.tag):null;if(e&&e.lost>=2)why.push(e.lost+' lambs lost');
+    return {r,why}}).filter(x=>x.why.length).sort((a,b)=>b.why.length-a.why.length||(a.r.health||9)-(b.r.health||9));
+}
+function prolific(includeGone){
+  return S.idx.all.filter(r=>r.sex==='F'&&(includeGone||status(r)==='alive')).map(r=>({r,e:ewe(r.tag)}))
+    .filter(x=>x.e.twins+x.e.trips>0).sort((a,b)=>(b.e.twins+b.e.trips)-(a.e.twins+a.e.trips)||b.e.trips-a.e.trips||b.e.born-a.e.born);
+}
+
+function rankCard(title,sub,items,rowFn,key,limit=8){
+  const open=S['open_'+key];const shown=open?items:items.slice(0,limit);
+  return `<div class="card"><div class="card-head"><h3>${title}</h3><p class="muted small">${sub}</p></div>
+  ${items.length?`<ol class="rank">${shown.map((x,i)=>rowFn(x,i)).join('')}</ol>`:`<p class="muted small" style="padding:0 14px 14px">Nothing to show.</p>`}
+  ${items.length>limit?`<button class="more" data-toggle="${key}">${open?'Show fewer':`Show all ${fmt(items.length)}`}</button>`:''}</div>`;
+}
+const rrow=(t,i,why,score)=>`<li data-open="${esc(t)}"><span class="n">${i+1}</span>${tagHTML(t,{link:false})}<span class="why">${why}</span><span class="score">${score??''}</span></li>`;
+function barList(rows,cls=''){const max=Math.max(1,...rows.map(r=>r.v));
+  return `<div class="bars">${rows.map(r=>`<div class="bar"><span>${r.l}</span><div class="track"><div class="fill ${r.c||cls}" style="width:${r.v/max*100}%"></div></div><span class="val">${fmt(r.v)}</span></div>`).join('')}</div>`}
+
+function viewStats(){
+  if(!S.loaded)return loading();
+  if(!S.recs.size)return emptyFlock();
+  const I=S.idx,all=I.all,Y=S.year;
+  const alive=all.filter(r=>status(r)==='alive');
+  const ewes=alive.filter(r=>r.sex==='F'&&(ageAt(r)??2)>=1),lambsNow=alive.filter(r=>yr(r.dob)===THIS_YEAR);
+  const males=alive.filter(r=>r.sex==='M'&&(ageAt(r)??2)>=1),flagged=alive.filter(r=>r.shipFlag);
+  const st=statsFor(Y);const nol=ewesNoLambs(Y,Y-2);const nolY=ewesNoLambs(Y,Y-1).length-nol.length;const orph=orphans();
+  const scan=S.scans[Y];
+  let scanLine='';
+  if(scan){const ent=Object.entries(scan.n);const exp=ent.reduce((a,[,n])=>a+(+n||0),0);
+    let match=0,checked=0;ent.forEach(([t,n])=>{const l=ewe(t).litters.find(x=>x.year===Y);if(n==null||n==='')return;checked++;if((l?l.size:0)===+n)match++});
+    scanLine=`<div>Ewes scanned</div><div>${fmt(ent.length)}</div><div>Lambs expected from scan</div><div>${fmt(exp)}</div><div>Scan matched actual litter</div><div>${pct(match,checked)}</div>`}
+  const lambsPer=st.dams.size?(st.born.filter(r=>r.dam).length/st.dams.size).toFixed(2):'—';
+  // per-year table
+  const yrs=I.years.filter(y=>y>=2018);
+  const yrow=y=>{const s=statsFor(y);return `<tr><td>${y}</td><td>${fmt(s.born.length)}</td><td>${fmt(s.died.length)}</td><td>${fmt(s.shipped.length)}</td><td>${fmt(all.filter(r=>aliveOn(r,`${y}-12-31`)&&(r.dob||'0')<=`${y}-12-31`).length)}</td></tr>`};
+  // survival by litter size
+  const surv=[1,2,3].map(n=>{const ls=all.filter(r=>+r.birth===n&&r.dob&&yr(r.dob)<=THIS_YEAR);const lost=ls.filter(r=>r.died&&days(r.dob,r.died)<=60).length;return {n,total:ls.length,lost}});
+  // ewe age profile
+  const ages={};ewes.forEach(r=>{const y=yr(r.dob)||'?';ages[y]=(ages[y]||0)+1});
+  const hr=healthRank(),att=attention(),pro=prolific(S.proAll);
+  const mx=Math.max(1,...st.months);
+  return `
+  <section class="block">
+    <div class="sec-head"><h2>Flock today</h2><span class="muted">${fmtDate(todayISO())}</span></div>
+    <div class="kpis">
+      <button class="kpi" data-goflock="alive"><span class="v">${fmt(alive.length)}</span><span class="l">On the farm</span></button>
+      <button class="kpi" data-goflock="ewes"><span class="v">${fmt(ewes.length)}</span><span class="l">Breeding ewes</span></button>
+      <button class="kpi" data-goflock="lambs"><span class="v">${fmt(lambsNow.length)}</span><span class="l">${THIS_YEAR} lambs</span></button>
+      <button class="kpi" data-goflock="rams"><span class="v">${fmt(males.length)}</span><span class="l">Rams &amp; wethers</span></button>
+      <button class="kpi flag" data-goflock="flagged"><span class="v">${fmt(flagged.length)}</span><span class="l">Flagged to ship</span></button>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h2>Year in review</h2></div>
+    <div class="chips" role="group" aria-label="Year">${I.years.filter(y=>y>=I.start).map(y=>`<button class="chip" data-year="${y}" aria-pressed="${y===Y}">${y}</button>`).join('')}</div>
+    <div class="kpis">
+      <div class="kpi"><span class="v">${fmt(st.born.length)}</span><span class="l">Lambs born</span></div>
+      <div class="kpi"><span class="v">${fmt(st.died.length)}</span><span class="l">Died</span></div>
+      <div class="kpi"><span class="v">${fmt(st.shipped.length)}</span><span class="l">Shipped</span></div>
+      <div class="kpi"><span class="v">${lambsPer}</span><span class="l">Lambs per ewe lambed</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-head"><h3>Lambing ${Y}</h3><p class="muted small">${fmt(st.dams.size)} ewes lambed</p></div>
+        <div class="stat-rows">
+          <div>Single births</div><div>${fmt(st.s)}</div><div>Twin births</div><div>${fmt(st.t)}</div><div>Triplets or more</div><div>${fmt(st.tr)}</div>
+          <div>Mature ewes (2 yr+) that didn't lamb</div><div>${fmt(nol.length)}</div><div>Yearling ewes that didn't lamb</div><div>${fmt(nolY)}</div>${scanLine}
+        </div></div>
+      <div class="card"><div class="card-head"><h3>Deaths ${Y}</h3><p class="muted small">by age at death</p></div>
+        ${barList([{l:'Newborn (≤60 days)',v:st.dc.newborn,c:'bad'},{l:'Under 1 year',v:st.dc.young,c:'warn'},{l:'Adults',v:st.dc.adult}])}
+        <div class="cols" aria-label="Deaths by month">${st.months.map(v=>`<div class="c"><span>${v||''}</span><i style="height:${v/mx*90}%"></i></div>`).join('')}</div>
+        <div class="cols-x">${MONTHS.map(m=>`<span>${m[0]}</span>`).join('')}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h2>Rankings</h2><span class="muted">sheep on the farm now unless noted</span></div>
+    <div class="grid2">
+      ${rankCard('Healthiest sheep','Health score, then fewer dewormings, no problem notes, lambs raised',hr,(x,i)=>rrow(x.r.tag,i,`${kind(x.r)} · ${ageTxt(x.r)} · ${x.r.deworms||0} deworm${x.r.deworms==1?'':'s'}${x.e.tagged?` · ${x.e.raised}/${x.e.tagged} lambs raised`:''}`,x.r.health+'/5'),'hr')}
+      ${rankCard('Most twins &amp; triplets',`<button class="chip" data-proall aria-pressed="${!!S.proAll}">Include sold &amp; dead</button>`,pro,(x,i)=>rrow(x.r.tag,i,`${[x.e.twins&&x.e.twins+'× twins',x.e.trips&&x.e.trips+'× triplets+'].filter(Boolean).join(' · ')} · ${x.e.born} lambs${status(x.r)!=='alive'?' · '+status(x.r):''}`,x.e.twins+x.e.trips),'pro')}
+      ${rankCard(`No lambs in ${Y}`,`Ewes 2 years or older on the farm at lambing${nolY?` · plus ${nolY} yearlings`:''}`,nol.sort((a,b)=>(a.dob||'').localeCompare(b.dob||'')),(r,i)=>{const sc=S.scans[Y]?.n?.[r.tag];const e=ewe(r.tag);return rrow(r.tag,i,`${ageTxt(r)} · ${e.born?e.born+(e.born===1?' lamb':' lambs')+' other years':'never lambed'}${sc!=null&&sc!==''?` · scanned ${sc}`:''}${status(r)!=='alive'?' · '+status(r):''}`,'')},'nol')}
+      ${rankCard('Needs attention','Sheep with low health, repeated deworming, problem notes, lamb losses',att,(x,i)=>rrow(x.r.tag,i,esc(x.why.join(' · ')),x.r.health?x.r.health+'/5':''),'att')}
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h2>Lambs without a mother</h2><span class="muted">born ${[...I.tracked].join(', ')||'—'}</span></div>
+    ${rankCard(`${fmt(orph.length)} lambs`,'No mother recorded, or the mother’s tag isn’t in the flock',orph.sort((a,b)=>(b.dob||'').localeCompare(a.dob||'')),(r,i)=>rrow(r.tag,i,`born ${fmtDate(r.dob)} · ${r.dam?`mother “${esc(r.dam)}” not found`:'no mother recorded'} · ${status(r)}`,''),'orph',6)}
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h2>Year by year</h2></div>
+    <div class="grid2">
+      <div class="card scroll-x"><table class="t"><thead><tr><th>Year</th><th>Born</th><th>Died</th><th>Shipped</th><th>On hand 31 Dec</th></tr></thead><tbody>${yrs.filter(y=>y>=I.start).map(yrow).join('')}</tbody></table>
+        <p class="muted small" style="padding:0 14px 12px;margin:0">Records start in ${I.start}. “On hand” counts sheep born by 31 Dec and not yet died or shipped.</p></div>
+      <div class="card"><div class="card-head"><h3>Lamb losses by litter size</h3><p class="muted small">died within 60 days of birth</p></div>
+        <div class="stat-rows">${surv.map(x=>`<div>${['','Singles','Twins','Triplets'][x.n]} <span class="muted small">(${fmt(x.total)} lambs)</span></div><div>${pct(x.lost,x.total)}</div>`).join('')}</div></div>
+      <div class="card"><div class="card-head"><h3>Breeding ewes by birth year</h3><p class="muted small">${fmt(ewes.length)} ewes</p></div>
+        ${barList(Object.keys(ages).sort().map(y=>({l:`${y} <span class="muted small">(${y==='?'?'':THIS_YEAR-y+' y'})</span>`,v:ages[y]})))}</div>
+    </div>
+  </section>`;
+}
+
+/* ---------- FLOCK ---------- */
+const FILTERS=[['alive','On farm'],['ewes','Ewes'],['lambs',THIS_YEAR+' lambs'],['rams','Rams & wethers'],['flagged','Flagged to ship'],['dead','Dead'],['shipped','Shipped'],['all','Everything']];
+function filtered(){
+  const f=S.filter,q=S.q.trim().toLowerCase();let L=S.idx?S.idx.all:[];
+  const fx={alive:r=>status(r)==='alive',ewes:r=>status(r)==='alive'&&r.sex==='F'&&(ageAt(r)??2)>=1,lambs:r=>status(r)==='alive'&&yr(r.dob)===THIS_YEAR,
+    rams:r=>status(r)==='alive'&&r.sex==='M'&&(ageAt(r)??2)>=1,flagged:r=>status(r)==='alive'&&r.shipFlag,dead:r=>status(r)==='dead',shipped:r=>status(r)==='shipped',all:()=>true}[f];
+  L=L.filter(fx);
+  if(q){const d=q.replace(/\D/g,'');L=L.filter(r=>(d&&r.tag.replace(/\D/g,'').includes(d))||r.tag.toLowerCase().includes(q)||(r.notes||'').toLowerCase().includes(q)||(r.dam||'').toLowerCase().includes(q))}
+  const so={tag:(a,b)=>a.tag.localeCompare(b.tag),young:(a,b)=>(b.dob||'').localeCompare(a.dob||''),old:(a,b)=>(a.dob||'9').localeCompare(b.dob||'9'),health:(a,b)=>(b.health||0)-(a.health||0),
+    lambs:(a,b)=>ewe(b.tag).born-ewe(a.tag).born,recent:(a,b)=>(b.died||b.shipped||'').localeCompare(a.died||a.shipped||'')}[S.sort];
+  return L.sort(so);
+}
+function hdots(h){if(!h)return '';const c=h<=2?'low':h===3?'mid':'';return `<span class="hdots ${c}" title="Health ${h}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=h?'on':''}"></i>`).join('')}</span>`}
+function statusPill(r){const s=status(r);if(s==='dead')return `<span class="pill bad">Died ${r.died.slice(0,4)}</span>`;if(s==='shipped')return `<span class="pill">Shipped ${r.shipped.slice(0,4)}</span>`;if(r.shipFlag)return `<span class="pill warn">To ship</span>`;return ''}
+function rowHTML(r){const e=r.sex==='F'?ewe(r.tag):null;
+  return `<button class="row" data-open="${esc(r.tag)}">${tagHTML(r.tag,{link:false})}<span class="right">${statusPill(r)}${hdots(r.health)}</span>
+  <span class="meta">${kind(r)} · ${ageTxt(r)}${e&&e.born?` · ${e.born} lambs`:''}${r.birth?` · born a ${['','single','twin','triplet','quad'][r.birth]||r.birth}`:''}</span></button>`}
+function viewFlock(){
+  if(!S.loaded)return loading();
+  if(!S.recs.size)return emptyFlock();
+  return `<div class="toolbar">
+    <div class="search"><input type="search" id="q" placeholder="Search tag (last digits), notes, mother…" value="${esc(S.q)}" autocomplete="off" inputmode="search">
+    <select id="sort" style="width:auto"><option value="tag">Tag</option><option value="young">Youngest</option><option value="old">Oldest</option><option value="health">Health</option><option value="lambs">Most lambs</option><option value="recent">Recently left</option></select></div>
+    <div class="chips" role="group" aria-label="Filter">${FILTERS.map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
+  </div><div class="card" id="list"></div>`;
+}
+function renderList(){const el=$('#list');if(!el)return;const L=filtered();
+  el.innerHTML=L.length?`<div class="card-head"><p class="muted small">${fmt(L.length)} sheep</p>${S.filter==='flagged'&&L.length&&S.canWrite?`<button class="btn" data-act="shipall">Mark all ${L.length} shipped…</button>`:''}</div><div class="rows">${L.slice(0,S.showN).map(rowHTML).join('')}</div>${L.length>S.showN?`<button class="more" data-showmore>Show ${fmt(Math.min(300,L.length-S.showN))} more</button>`:''}`
+  :`<div class="empty"><p class="muted">No sheep match.</p></div>`;
+  const so=$('#sort');if(so)so.value=S.sort;}
+
+/* ---------- RECORD ---------- */
+const ICON={
+  lamb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a3 3 0 0 1 5-2 3 3 0 0 1 5 1 3 3 0 0 1 1 5 3 3 0 0 1-4 2H9a3 3 0 0 1-3-3 2.5 2.5 0 0 1 0-3z"/><path d="M9 16v3M14 16v3M17 9l3-1"/></svg>',
+  health:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
+  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.5"/></svg>',
+  ship:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
+  died:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 21V9a4 4 0 0 1 8 0v12M5 21h14M12 10v5M10 12h4"/></svg>',
+  add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 4h6l1 3h3v13H5V7h3z"/><path d="M12 10v6M9 13h6"/></svg>',
+  sheep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a3 3 0 0 1 5-2 3 3 0 0 1 5 1 3 3 0 0 1 1 5 3 3 0 0 1-4 2H9a3 3 0 0 1-3-3 2.5 2.5 0 0 1 0-3z"/><path d="M9 16v3M14 16v3"/></svg>'};
+function viewRecord(){
+  if(!S.loaded)return loading();
+  const ro=!S.canWrite?`<p class="note warn">You can view the flock but not change it. Ask the owner for edit access.</p>`:'';
+  const t=(k,ic,a,b)=>`<button class="tile" data-form="${k}" ${S.canWrite?'':'disabled'}>${ICON[ic]}<div><strong>${a}</strong><span>${b}</span></div></button>`;
+  return `<section class="block"><div class="sec-head"><h2>Record</h2><span class="muted">saved on this phone, sent to the sheet</span></div>${ro}
+  <div class="tiles">
+    ${t('lambing','lamb','Lambing','Ewe gave birth: tag the lambs, singles to quads, stillborn too.')}
+    ${t('health','health','Health check & treatment','Score 1–5, deworm, vaccinate, hoof trim, notes. Several sheep at once.')}
+    ${t('scan','scan','Pregnancy scan','Quick entry of scan counts, one ewe after another.')}
+    ${t('ship','ship','Shipping','Flag sheep to ship, or record them as shipped.')}
+    ${t('died','died','Death','Record a death with date and cause.')}
+    ${t('add','add','Add a sheep','Bought-in sheep or a lamb added later.')}
+  </div></section>`;
+}
+
+/* ---------- DATA (connection settings) ---------- */
+function viewMore(){
+  const ok=CFG.url&&!syncErr&&lastSync;
+  return `<section class="block"><div class="sec-head"><h2>Google Sheet connection</h2></div>
+  <div class="card pad form">
+    ${ok?`<p class="note">Connected. Last synced ${ago(lastSync)}.${outbox.length?` ${outbox.length} change${outbox.length>1?'s':''} waiting to send.`:''}</p>`:`<p class="small muted" style="margin:0">Paste the Web app address from your sheet’s Apps Script deployment and the farm PIN. The flock is stored in that Google Sheet; this phone keeps a copy so it still opens with no signal.</p>`}
+    ${syncErr&&syncErr!=='offline'?`<p class="note bad">${esc(syncErr)}</p>`:''}
+    <div class="field"><label for="cfgUrl">Web app address</label><input type="text" id="cfgUrl" value="${esc(CFG.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label for="cfgPin">Farm PIN</label><input type="text" id="cfgPin" value="${esc(CFG.pin)}" inputmode="numeric" autocomplete="off"></div>
+    <div class="actions"><button class="btn primary" id="cfgSave">${CFG.url?'Save and sync':'Connect'}</button>${CFG.url?'<button class="btn" id="syncNow">Sync now</button>':''}</div>
+    <div id="cfgOut"></div>
+    ${sheetUrl?`<a class="btn" href="${esc(sheetUrl)}" target="_blank" rel="noopener">Open the Google Sheet</a>`:''}
+  </div></section>
+  <section class="block"><div class="sec-head"><h2>New lamb tags</h2></div>
+  <div class="card pad form"><div class="field"><label for="prefix">Tag prefix for short numbers</label><input type="text" id="prefix" value="${esc(store.get('prefix',guessPrefix()))}">
+  <span class="hint muted">When you type just “212” for a lamb, it becomes this prefix + 212. Saved on this phone.</span></div></div></section>`;
+}
+async function saveConfig(){
+  const url=$('#cfgUrl').value.trim(),pin=$('#cfgPin').value.trim(),out=$('#cfgOut');
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){out.innerHTML='<p class="note bad">The address should start with https://script.google.com/ and end with /exec.</p>';return}
+  const oldUrl=CFG.url;store.set('url',url);store.set('pin',pin);out.innerHTML='<p class="note">Checking…</p>';
+  try{const j=await api({action:'ping'});if(oldUrl!==url){try{localStorage.removeItem('bh.cache')}catch(e){}}
+    out.innerHTML=`<p class="note">Connected to “${esc(j.name)}”. Loading the flock…</p>`;syncErr='';await sync();render();toast('Connected')}
+  catch(e){out.innerHTML=`<p class="note bad">${esc(e.message)}. Check the address and PIN.</p>`}
+}
+
+/* ---------- empty / loading ---------- */
+const loading=()=>`<div class="card empty">${ICON.sheep}<p class="muted">Loading the flock…</p></div>`;
+const emptyFlock=()=>CFG.url?`<div class="card empty">${ICON.sheep}<h2>No sheep yet</h2><p class="muted">${syncing?'Loading from your Google Sheet…':'The connected sheet has no sheep yet. Add the first one.'}</p>
+  <div class="actions" style="width:100%;max-width:420px"><button class="btn primary" data-form="add">Add a sheep</button></div></div>`
+  :`<div class="card empty">${ICON.sheep}<h2>Connect your Google Sheet</h2><p class="muted">Set up the connection once on the Data tab.</p><div class="actions" style="width:100%;max-width:420px"><button class="btn primary" data-tab="more">Set up</button></div></div>`;
+
+/* ---------- render ---------- */
+function render(soft){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab?'page':'false'));
+  const main=$('#main');
+  if(soft&&S.tab==='flock'&&$('#list')){renderList();return}
+  if(soft&&S.tab==='more'&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('main'))return; // keep typed settings
+  main.innerHTML={stats:viewStats,flock:viewFlock,record:viewRecord,more:viewMore}[S.tab]();
+  if(S.tab==='flock')renderList();
+}
+function go(tab){S.tab=tab;store.set('tab',tab);render();window.scrollTo(0,0)}
+
+/* ---------- sheets ---------- */
+function openSheet(fn){S.stack.push(fn);drawSheet()}
+function drawSheet(){const fn=S.stack[S.stack.length-1];const sh=$('#sheet');if(!fn){sh.hidden=true;document.body.style.overflow='';return}
+  const {title,body,after}=fn();$('#sheetPanel').innerHTML=`<div class="sheet-top">${S.stack.length>1?`<button class="icon-btn" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>`:''}<h2>${title}</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheet-body">${body}</div>`;
+  sh.hidden=false;document.body.style.overflow='hidden';$('#sheetPanel').scrollTop=0;after&&after()}
+function refreshSheet(){const fn=S.stack[S.stack.length-1];if(fn&&fn.live)drawSheet()}
+function closeSheet(){S.stack=[];drawSheet()}
+function back(){S.stack.pop();drawSheet()}
+
+function detail(tag){const fn=()=>{const r=S.recs.get(tag);
+  if(!r)return {title:'Not found',body:`<p class="muted">${esc(tag)} isn’t in the flock (it may have been renamed or deleted).</p>`};
+  const e=ewe(tag);const mom=r.dam?S.recs.get(r.dam):null;const s=status(r);
+  const scans=Object.entries(S.scans).filter(([,v])=>v.n&&tag in v.n).map(([y,v])=>`${y}: ${v.n[tag]??'—'}`);
+  const log=[...(r.log||[])].sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+  const sib=r.dam?(S.idx.kids.get(r.dam)||[]).filter(x=>x.tag!==tag&&x.dob===r.dob):[];
+  const W=S.canWrite;
+  return {title:`${kind(r)}`,body:`
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${tagHTML(tag,{lg:true,link:false})}${statusPill(r)||'<span class="pill good">On farm</span>'}${hdots(r.health)}</div>
+    <dl class="facts" style="margin:0">
+      <div><dt>Sex</dt><dd>${r.sex==='F'?'Female':r.sex==='M'?'Male':'—'}${r.castrated?' (castrated)':''}</dd></div>
+      <div><dt>Born</dt><dd>${fmtDate(r.dob)} <span class="muted small">${ageTxt(r)}</span></dd></div>
+      <div><dt>Mother</dt><dd>${r.dam?(mom?tagHTML(r.dam):`${esc(r.dam)} <span class="muted small">not in flock</span>`):'—'}</dd></div>
+      <div><dt>Born as</dt><dd>${r.birth?['','Single','Twin','Triplet','Quad'][r.birth]||r.birth:'—'}${sib.length?' with '+sib.map(x=>tagHTML(x.tag)).join(' '):''}</dd></div>
+      <div><dt>Health</dt><dd>${r.health?r.health+' / 5':'Not scored'}${r.healthDate?` <span class="muted small">${fmtDate(r.healthDate)}</span>`:''}</dd></div>
+      <div><dt>Dewormed</dt><dd>${r.deworms||0}×</dd></div>
+      <div><dt>Vaccinated</dt><dd>${r.vacc||0}×</dd></div>
+      <div><dt>Hoof trims</dt><dd>${r.hoof||0}×</dd></div>
+      ${s==='dead'?`<div><dt>Died</dt><dd>${fmtDate(r.died)}${r.cause?' · '+esc(r.cause):''}</dd></div>`:''}
+      ${s==='shipped'?`<div><dt>Shipped</dt><dd>${fmtDate(r.shipped)}</dd></div>`:''}
+      ${scans.length?`<div><dt>Scan</dt><dd>${scans.join(', ')}</dd></div>`:''}
+    </dl>
+    ${r.notes?`<p class="note">${esc(r.notes)}</p>`:''}
+    ${W?`<div class="actions">
+      <button class="btn primary" data-form="health" data-tag="${esc(tag)}">Health check</button>
+      ${r.sex==='F'&&s==='alive'?`<button class="btn" data-form="lambing" data-tag="${esc(tag)}">Record lambing</button>`:''}
+      ${s==='alive'?`<button class="btn" data-act="flag" data-tag="${esc(tag)}">${r.shipFlag?'Unflag shipping':'Flag to ship'}</button>
+      <button class="btn" data-form="ship" data-tag="${esc(tag)}">Shipped…</button><button class="btn danger" data-form="died" data-tag="${esc(tag)}">Died…</button>`:''}
+      <button class="btn" data-form="edit" data-tag="${esc(tag)}">Edit details</button></div>`:''}
+    ${r.sex==='F'?`<div class="card pad"><div class="card-head" style="padding:0 0 8px"><h3>Lambing record</h3><p class="muted small">${e.born} born · ${e.twins}× twins · ${e.trips}× triplets+ · ${e.lost} lost</p></div>
+      ${e.litters.length?`<div class="litters">${e.litters.slice().reverse().map(l=>`<div class="litter"><span class="yr">${l.year}</span><div class="lambs"><span class="pill">${['','Single','Twins','Triplets','Quads'][l.size]||l.size}</span>${l.lambs.map(x=>tagHTML(x.tag)+(x.died?'<span class="pill bad">died</span>':x.shipped?'<span class="pill">shipped</span>':'')).join(' ')}</div></div>`).join('')}</div>`:'<p class="muted small" style="margin:0">No lambs recorded.</p>'}</div>`:''}
+    <div class="card pad"><h3 style="margin-bottom:6px">History</h3>${log.length?`<ul class="timeline">${log.map(x=>`<li><time>${fmtDate(x.d)}</time><span>${esc(x.t)}</span></li>`).join('')}</ul>`:`<p class="muted small" style="margin:0">Entries made in this app appear here.${r.added?` First recorded ${fmtDate(r.added)}.`:''}</p>`}</div>`}};
+  fn.live=true;openSheet(fn)}
+
+/* forms */
+function tagField(id,label,val,hint){return `<div class="field"><label for="${id}">${label}</label><input type="text" id="${id}" value="${esc(val||'')}" autocomplete="off" inputmode="numeric" placeholder="Last digits or full tag"><span class="hint" id="${id}H">${hint||''}</span></div>`}
+function bindTag(id,mode){const i=$('#'+id),h=$('#'+id+'H');const f=()=>{const v=i.value;if(!v.trim()){h.textContent='';h.className='hint';i.dataset.tag='';return}
+  if(mode==='new'){const t=newTagFrom(v);const ex=S.recs.has(t);i.dataset.tag=ex?'':t;h.textContent=ex?`${t} already exists`:`→ ${t}`;h.className='hint '+(ex?'bad':'ok');return}
+  const r=findTag(v);i.dataset.tag=r.tag||'';if(r.tag){h.textContent=`→ ${r.tag} · ${describe(r.tag)}`;h.className='hint ok'}else{h.textContent=r.matches.length?`${r.matches.length} sheep end in those digits; type more`:'No sheep with that tag';h.className='hint bad'}};
+  i.addEventListener('input',f);f();return i}
+function seg(id,opts,val){return `<div class="seg" id="${id}" role="group">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`}
+function segVal(id){return $('#'+id+' [aria-pressed="true"]')?.dataset.v??''}
+function bindSeg(id,cb){$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#'+id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b.dataset.v)})}
+const dateField=(id,label,v)=>`<div class="field"><label for="${id}">${label}</label><input type="date" id="${id}" value="${v||todayISO()}"></div>`;
+
+function form(which,tag){const F={
+ lambing:()=>({title:'Record lambing',body:`<div class="form">
+   ${tagField('fDam','Mother',tag)}
+   ${dateField('fDate','Birth date')}
+   <div class="field"><span class="lbl">Number of lambs</span>${seg('fN',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],1)}</div>
+   <div id="fLambs" class="form"></div>
+   <button class="btn primary block" id="fSave">Save lambing</button></div>`,
+   after(){bindTag('fDam');const draw=()=>{const n=+segVal('fN')||1;const old=[...document.querySelectorAll('[data-lamb]')].map(el=>({t:el.querySelector('input[type=text]').value,s:el.querySelector('select').value,d:el.querySelector('input[type=checkbox]').checked}));
+     $('#fLambs').innerHTML=Array.from({length:n},(_,i)=>`<div class="lamb-row" data-lamb="${i}"><div class="field"><label for="fL${i}">Lamb ${i+1} tag</label><input type="text" id="fL${i}" value="${esc(old[i]?.t||'')}" autocomplete="off" inputmode="numeric" placeholder="e.g. 212 or full tag"><span class="hint" id="fL${i}H"></span></div>
+       <div class="field"><label for="fS${i}">Sex</label><select id="fS${i}"><option value="F">Ewe</option><option value="M">Ram</option><option value="">Unknown</option></select></div>
+       <label class="full checks" style="display:flex"><span><input type="checkbox" ${old[i]?.d?'checked':''}> Born dead / died at birth</span></label></div>`).join('');
+     for(let i=0;i<n;i++){bindTag('fL'+i,'new');if(old[i])$('#fS'+i).value=old[i].s}};
+     bindSeg('fN',draw);draw();
+     $('#fSave').onclick=async()=>{const dam=$('#fDam').dataset.tag;if(!dam)return toast('Pick the mother first');const date=$('#fDate').value;const n=+segVal('fN');
+       const lambs=[];const seen=new Set();for(let i=0;i<n;i++){let t=$('#fL'+i).dataset.tag;const dead=document.querySelector(`[data-lamb="${i}"] input[type=checkbox]`).checked;
+         if(!t){if(dead||!$('#fL'+i).value.trim())t=`${date.slice(0,4)}-${dam.slice(-3)}-${i+1}`;else return toast(`Lamb ${i+1}: tag already in use`)}
+         if(seen.has(t)||S.recs.has(t))return toast(`Tag ${t} is already used`);seen.add(t);
+         lambs.push(fill({tag:t,dam,dob:date,sex:$('#fS'+i).value,birth:n,added:todayISO(),died:dead?date:'',cause:dead?'Stillborn / died at birth':'',log:[{d:date,t:`Born, ${['','single','twin','triplet','quad'][n]} of ${dam}`}]}))}
+       const m=fill(S.recs.get(dam));logEntry(m,`Lambed: ${n} lamb${n>1?'s':''} (${lambs.map(l=>l.tag).join(', ')})`,date);
+       await saveMany([...lambs,m],`Saved ${n} lamb${n>1?'s':''}`);back();}}}),
+ health:()=>({title:'Health check & treatment',body:`<div class="form">
+   <div class="field"><label for="fTags">Sheep tags</label><textarea id="fTags" placeholder="One per line, or separated by commas. Last digits work.">${esc(tag||'')}</textarea><span class="hint" id="fTagsH"></span></div>
+   ${dateField('fDate','Date')}
+   <div class="field"><span class="lbl">Health score (leave blank to keep current)</span>${seg('fH',[['','—'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],'')}<span class="hint muted">1 = poor, 5 = excellent</span></div>
+   <div class="checks"><label><input type="checkbox" id="cW"> Dewormed</label><label><input type="checkbox" id="cV"> Vaccinated</label><label><input type="checkbox" id="cHf"> Hoof trim</label><label><input type="checkbox" id="cCu"> Copper</label><label><input type="checkbox" id="cC"> Castrated</label></div>
+   <div class="field"><label for="fNote">Note</label><input type="text" id="fNote" placeholder="e.g. mastitis left side, pink tag"></div>
+   <button class="btn primary block" id="fSave">Save</button></div>`,
+   after(){const ta=$('#fTags'),h=$('#fTagsH');let res=[];const f=()=>{res=ta.value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).map(q=>({q,...findTag(q)}));
+     const bad=res.filter(x=>!x.tag);h.className='hint '+(bad.length?'bad':'ok');h.textContent=res.length?`${res.length-bad.length} found${bad.length?` · not found: ${bad.map(x=>x.q).join(', ')}`:''}`:''};ta.oninput=f;f();bindSeg('fH');
+     $('#fSave').onclick=async()=>{const ok=[...new Set(res.filter(x=>x.tag).map(x=>x.tag))];if(!ok.length)return toast('Add at least one tag');
+       const d=$('#fDate').value,hs=segVal('fH'),W=$('#cW').checked,V=$('#cV').checked,Hf=$('#cHf').checked,Cu=$('#cCu').checked,C=$('#cC').checked,note=$('#fNote').value.trim();
+       if(!hs&&!W&&!V&&!Hf&&!Cu&&!C&&!note)return toast('Nothing to record yet');
+       const parts=[hs&&`Health ${hs}/5`,W&&'Dewormed',V&&'Vaccinated',Hf&&'Hoof trim',Cu&&'Copper',C&&'Castrated',note].filter(Boolean).join(' · ');
+       const list=ok.map(t=>{const r=fill(S.recs.get(t));if(hs){r.health=+hs;r.healthDate=d}if(W)r.deworms=(r.deworms||0)+1;if(V)r.vacc=(r.vacc||0)+1;if(Hf)r.hoof=(r.hoof||0)+1;if(C)r.castrated=true;logEntry(r,parts,d);return r});
+       await saveMany(list,`Saved for ${list.length} sheep`);back();}}}),
+ scan:()=>({title:'Pregnancy scan',body:`<div class="form">
+   <div class="two"><div class="field"><label for="fY">Lambing year</label><input type="number" id="fY" value="${new Date().getMonth()>=8?THIS_YEAR+1:THIS_YEAR}" inputmode="numeric"></div>${dateField('fDate','Scan date')}</div>
+   ${tagField('fT','Ewe',tag)}
+   <div class="field"><span class="lbl">Lambs seen</span>${seg('fN',[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4']],'')}</div>
+   <button class="btn primary block" id="fSave">Save and next ewe</button><div id="fDone" class="small muted"></div></div>`,
+   after(){bindTag('fT');bindSeg('fN');let c=0;$('#fSave').onclick=async()=>{const t=$('#fT').dataset.tag,n=segVal('fN');if(!t)return toast('Pick a ewe');if(n==='')return toast('Pick a lamb count');
+     const y=+$('#fY').value;queue({type:'scan',year:y,tag:t,n:+n,date:$('#fDate').value});
+       c++;$('#fDone').textContent=`${c} saved this session. Last: ${t} → ${n}`;$('#fT').value='';$('#fT').dispatchEvent(new Event('input'));$('#fN').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));$('#fT').focus()}}}),
+ ship:()=>({title:'Shipping',body:`<div class="form">
+   <div class="field"><label for="fTags">Sheep tags</label><textarea id="fTags" placeholder="One per line, or separated by commas">${esc(tag||'')}</textarea><span class="hint" id="fTagsH"></span></div>
+   ${dateField('fDate','Ship date')}
+   <div class="actions"><button class="btn" id="fFlag">Flag to ship</button><button class="btn primary" id="fSave">Mark shipped</button></div></div>`,
+   after(){const ta=$('#fTags'),h=$('#fTagsH');let res=[];const f=()=>{res=ta.value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).map(q=>({q,...findTag(q)}));const bad=res.filter(x=>!x.tag);h.className='hint '+(bad.length?'bad':'ok');h.textContent=res.length?`${res.length-bad.length} found${bad.length?` · not found: ${bad.map(x=>x.q).join(', ')}`:''}`:''};ta.oninput=f;f();
+     const ok=()=>[...new Set(res.filter(x=>x.tag).map(x=>x.tag))];
+     $('#fFlag').onclick=async()=>{const L=ok();if(!L.length)return toast('Add at least one tag');await saveMany(L.map(t=>{const r=fill(S.recs.get(t));r.shipFlag=true;logEntry(r,'Flagged to ship');return r}),`Flagged ${L.length}`);back()};
+     $('#fSave').onclick=async()=>{const L=ok();if(!L.length)return toast('Add at least one tag');const d=$('#fDate').value;await saveMany(L.map(t=>{const r=fill(S.recs.get(t));r.shipped=d;r.shipFlag=false;logEntry(r,'Shipped',d);return r}),`Marked ${L.length} shipped`);back()}}}),
+ died:()=>({title:'Record a death',body:`<div class="form">${tagField('fT','Sheep',tag)}${dateField('fDate','Date of death')}
+   <div class="field"><label for="fCause">Cause</label><select id="fCause"><option>Unknown</option><option>Stillborn / died at birth</option><option>Weak lamb / starvation</option><option>Mastitis</option><option>Worms / parasites</option><option>Pneumonia</option><option>Bloat</option><option>Predator</option><option>Injury</option><option>Lambing difficulty</option><option>Old age / cull</option><option>Other</option></select></div>
+   <div class="field"><label for="fNote">Note</label><input type="text" id="fNote"></div><button class="btn primary block" id="fSave">Record death</button></div>`,
+   after(){bindTag('fT');$('#fSave').onclick=async()=>{const t=$('#fT').dataset.tag;if(!t)return toast('Pick the sheep');const r=fill(S.recs.get(t));const d=$('#fDate').value;r.died=d;r.shipFlag=false;r.cause=$('#fCause').value;const n=$('#fNote').value.trim();logEntry(r,'Died — '+r.cause+(n?'. '+n:''),d);await saveMany([r],'Death recorded');back()}}}),
+ add:()=>({title:'Add a sheep',body:`<div class="form">${tagField('fT','Tag')}<div class="two"><div class="field"><label for="fSex">Sex</label><select id="fSex"><option value="F">Female</option><option value="M">Male</option><option value="">Unknown</option></select></div>${dateField('fDob','Date of birth')}</div>
+   ${tagField('fDam','Mother (optional)')}<div class="field"><label for="fNote">Note</label><input type="text" id="fNote" placeholder="e.g. bought from …"></div><button class="btn primary block" id="fSave">Add sheep</button></div>`,
+   after(){bindTag('fT','new');bindTag('fDam');$('#fSave').onclick=async()=>{const t=$('#fT').dataset.tag;if(!t)return toast('Enter an unused tag');const r=fill({tag:t,sex:$('#fSex').value,dob:$('#fDob').value,dam:$('#fDam').dataset.tag||$('#fDam').value.trim(),notes:$('#fNote').value.trim(),added:todayISO()});logEntry(r,'Added to flock');await saveMany([r],'Sheep added');back();detail(t)}}}),
+ edit:()=>{const r=S.recs.get(tag);return {title:'Edit details',body:`<div class="form">
+   <div class="field"><label for="eT">Tag</label><input type="text" id="eT" value="${esc(r.tag)}"></div>
+   <div class="field"><label for="eDam">Mother tag</label><input type="text" id="eDam" value="${esc(r.dam)}"></div>
+   <div class="two"><div class="field"><label for="eSex">Sex</label><select id="eSex"><option value="F">Female</option><option value="M">Male</option><option value="">Unknown</option></select></div>
+   <div class="field"><label for="eDob">Date of birth</label><input type="date" id="eDob" value="${esc(r.dob)}"></div></div>
+   <div class="two"><div class="field"><label for="eB">Born as</label><select id="eB"><option value="0">—</option><option value="1">Single</option><option value="2">Twin</option><option value="3">Triplet</option><option value="4">Quad</option></select></div>
+   <div class="field"><label for="eH">Health score</label><select id="eH"><option value="0">Not scored</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></div>
+   <div class="two"><div class="field"><label for="eW">Times dewormed</label><input type="number" id="eW" value="${r.deworms||0}" min="0"></div><div class="field"><label for="eV">Times vaccinated</label><input type="number" id="eV" value="${r.vacc||0}" min="0"></div></div>
+   <div class="two"><div class="field"><label for="eSh">Shipped on</label><input type="date" id="eSh" value="${esc(r.shipped)}"></div><div class="field"><label for="eD">Died on</label><input type="date" id="eD" value="${esc(r.died)}"></div></div>
+   <div class="checks"><label><input type="checkbox" id="eC" ${r.castrated?'checked':''}> Castrated</label><label><input type="checkbox" id="eF" ${r.shipFlag?'checked':''}> Flagged to ship</label></div>
+   <div class="field"><label for="eN">Notes</label><textarea id="eN">${esc(r.notes)}</textarea></div>
+   <button class="btn primary block" id="eSave">Save changes</button>
+   <div id="eDel"><button class="btn danger block" id="eDel1">Delete this record</button></div></div>`,
+   after(){$('#eSex').value=r.sex;$('#eB').value=String(r.birth||0);$('#eH').value=String(r.health||0);
+     $('#eSave').onclick=async()=>{const nt=normTag($('#eT').value);if(!nt)return toast('Tag can’t be empty');if(nt!==tag&&S.recs.has(nt))return toast('That tag is already used');
+       const n=fill(r);Object.assign(n,{tag:nt,dam:normTag($('#eDam').value),sex:$('#eSex').value,dob:$('#eDob').value,birth:+$('#eB').value,deworms:+$('#eW').value||0,vacc:+$('#eV').value||0,shipped:$('#eSh').value,died:$('#eD').value,castrated:$('#eC').checked,shipFlag:$('#eF').checked,notes:$('#eN').value.trim()});
+       const h=+$('#eH').value;if(h!==r.health){n.health=h;n.healthDate=todayISO()}
+       if(nt!==tag)logEntry(n,`Tag changed from ${tag}`);
+       try{await saveRec(n,tag);toast('Saved');S.stack.pop();if(nt!==tag){S.stack.pop();detail(nt)}else drawSheet();render(true)}catch(e){toast('Could not save');console.error(e)}};
+     $('#eDel1').onclick=()=>{$('#eDel').innerHTML=`<p class="note bad">Delete ${esc(tag)} for good? Use “Died” or “Shipped” instead if the sheep left the flock.</p><div class="actions"><button class="btn" id="eNo">Keep it</button><button class="btn danger" id="eYes">Delete</button></div>`;
+       $('#eNo').onclick=()=>drawSheet();$('#eYes').onclick=async()=>{try{await removeRec(tag);toast('Deleted');closeSheet();render(true)}catch(e){toast('Could not delete')}}}}}},
+ shipall:()=>{const L=filtered();return {title:`Ship ${L.length} flagged sheep`,body:`<div class="form"><p class="muted" style="margin:0">Marks every sheep flagged to ship as shipped on this date and clears the flags.</p>${dateField('fDate','Ship date')}<button class="btn primary block" id="fSave">Mark ${L.length} shipped</button></div>`,
+   after(){$('#fSave').onclick=async()=>{const d=$('#fDate').value;await saveMany(L.map(x=>{const r=fill(x);r.shipped=d;r.shipFlag=false;logEntry(r,'Shipped',d);return r}),`Marked ${L.length} shipped`);closeSheet()}}}},
+};openSheet(F[which])}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-tab],[data-open],[data-form],[data-act],[data-filter],[data-year],[data-toggle],[data-goflock],[data-proall],[data-showmore],[data-back],[data-close],#cfgSave,#syncNow');
+  if(!t){if(e.target.id==='sheet')closeSheet();return}
+  const d=t.dataset;
+  if(d.tab!==undefined&&t.closest('nav.tabs,.empty')){go(d.tab);return}
+  if(d.close!==undefined)return closeSheet();
+  if(d.back!==undefined)return back();
+  if(d.open)return detail(d.open);
+  if(d.form){if(!S.canWrite)return;if(d.form==='edit'&&!S.recs.get(d.tag))return;return form(d.form,d.tag||'')}
+  if(d.act==='flag'){const r=fill(S.recs.get(d.tag));r.shipFlag=!r.shipFlag;logEntry(r,r.shipFlag?'Flagged to ship':'Shipping flag removed');await saveMany([r],r.shipFlag?'Flagged to ship':'Flag removed');return}
+  if(d.act==='shipall')return form('shipall');
+  if(d.filter){S.filter=d.filter;S.showN=150;store.set('filter',d.filter);document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===t));renderList();return}
+  if(d.goflock){S.filter=d.goflock;store.set('filter',d.goflock);S.q='';go('flock');return}
+  if(d.year){S.year=+d.year;render();return}
+  if(d.toggle){S['open_'+d.toggle]=!S['open_'+d.toggle];render();return}
+  if(d.proall!==undefined){S.proAll=!S.proAll;render();return}
+  if(d.showmore!==undefined){S.showN+=300;renderList();return}
+  if(t.id==='cfgSave')return saveConfig();
+  if(t.id==='syncNow'){sync();return}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.q=e.target.value;S.showN=150;renderList()}
+  if(e.target.id==='prefix')store.set('prefix',e.target.value.trim());
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id==='sort'){S.sort=e.target.value;renderList()}
+});
+window.bhBack=()=>{if(!$('#sheet').hidden){back();return true}if(S.tab!=='stats'){go('stats');return true}return false};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+init();
+</script>
+
+</body></html>
