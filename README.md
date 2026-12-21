@@ -64,7 +64,9 @@ then install as above and reconnect with the Web app URL and PIN.
 Statistics for the flock (charts, trends, rankings) at **https://rzvanveen.github.io/belwood-flock/**.
 
 1. Open the address in Chrome or Edge on the computer.
-2. Enter the same Web app address and farm PIN as the phones → **Connect**. The dashboard only reads the sheet.
+2. Enter the same Web app address and farm PIN as the phones → **Connect**. The charts only read the sheet; a
+   sheep's details can be changed with **Edit** in its panel, which saves straight to the sheet (same change the
+   phone app makes, so phones pick it up at their next sync).
 3. Install it as a desktop app: click the install icon at the right of the address bar (or menu → **Install**).
    It gets its own window and Start-menu icon.
 

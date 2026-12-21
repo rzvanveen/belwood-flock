@@ -126,7 +126,13 @@ table.t{border-collapse:collapse;width:100%;font-size:12.5px}
 .logrow{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:4px 0;border-top:1px solid var(--grid)}
 .form{display:flex;flex-direction:column;gap:12px;padding:14px}
 .form label{font-weight:700;font-size:12.5px;display:block;margin-bottom:4px}
-.form input{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:8px 10px}
+.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:8px 10px}
+.form textarea{resize:vertical}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px} .form .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.form .checks{display:flex;gap:18px;flex-wrap:wrap} .form .checks label{display:flex;align-items:center;gap:6px;font-weight:600;margin:0}
+.form .checks input{width:auto}
+.btn:disabled{opacity:.55;cursor:wait}
+.p-head .btn{padding:6px 12px}
 .note{font-size:13px;padding:9px 12px;border-radius:8px;background:var(--surface-2);margin:0}
 .note.bad{background:var(--bad-bg);color:var(--bad)} .note.warn{background:var(--warn-bg);color:var(--warn)}
 .connect{max-width:560px;margin:40px auto}
@@ -492,7 +498,7 @@ function connectView(){
 function settingsForm(){
   return `<div class="form">
     <h2 style="font-size:17px">Connect to the flock sheet</h2>
-    <p class="muted" style="margin:0">Use the same Web app address and farm PIN as the phone app. This dashboard only reads the sheet; it never changes it.</p>
+    <p class="muted" style="margin:0">Use the same Web app address and farm PIN as the phone app. The charts only read the sheet; a sheep’s details can be edited from its panel, and those edits are saved to the sheet.</p>
     <div><label for="cfgUrl">Web app address</label><input id="cfgUrl" value="${esc(CFG.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div>
     <div><label for="cfgPin">Farm PIN</label><input id="cfgPin" value="${esc(CFG.pin)}" autocomplete="off"></div>
     <div><button class="btn primary" id="cfgSave">${CFG.url?'Save and refresh':'Connect'}</button></div>
@@ -523,7 +529,7 @@ function renderAll(soft){
   if(!S.recs.length){main.innerHTML=`<div class="card connect"><p>The connected sheet has no sheep yet.</p></div>`;return}
   main.innerHTML=view();drawCharts();
   if(soft)window.scrollTo(0,sy);
-  if(S.stack.length)renderPanel();
+  if(S.stack.length&&S.stack[S.stack.length-1].type!=='edit')renderPanel(); // never redraw a form being typed in
 }
 function drawCharts(){document.querySelectorAll('[data-chart]').forEach(el=>{const c=CH[+el.dataset.chart];el.innerHTML=drawCol(c,Math.max(200,el.clientWidth))})}
 let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(S.loaded&&CFG.url){P.length&&renderAll(true)}setHdr()},150)});
@@ -551,7 +557,8 @@ function renderPanel(){
   const backBtn=S.stack.length>1?`<button class="icon-btn" data-pback title="Back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>`:'';
   const tools=`<button class="icon-btn" data-pwide title="${pn.classList.contains('wide')?'Narrower':'Wider'}" aria-label="Toggle width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></button><button class="icon-btn" data-pclose title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   if(v.type==='settings'){pn.innerHTML=`<div class="p-head">${backBtn}<h2>Connection</h2>${tools}</div><div class="p-body">${settingsForm()}</div>`;return}
-  if(v.type==='sheep'){pn.innerHTML=`<div class="p-head">${backBtn}<h2>${tagHTML(v.tag)}</h2>${tools}</div><div class="p-body">${sheepDetail(v.tag)}</div>`;return}
+  if(v.type==='sheep'){pn.innerHTML=`<div class="p-head">${backBtn}<h2>${tagHTML(v.tag)}</h2>${S.byTag.has(v.tag)?`<button class="btn" data-edit="${esc(v.tag)}">Edit</button>`:''}${tools}</div><div class="p-body">${sheepDetail(v.tag)}</div>`;return}
+  if(v.type==='edit'){pn.innerHTML=`<div class="p-head">${backBtn}<h2>Edit ${tagHTML(v.tag)}</h2>${tools}</div><div class="p-body">${editForm(v.tag)}</div>`;fillEdit(v.tag);return}
   const {cols,rows}=sortedRows(v);
   pn.innerHTML=`<div class="p-head">${backBtn}<h2>${esc(v.title)}</h2>${tools}</div>
     <div class="p-sub">${plural(rows.length,'sheep','sheep')}${v.q?` matching “${esc(v.q)}”`:''} · click a column to sort, a row for details</div>
@@ -580,6 +587,72 @@ function sheepDetail(tag){
     ${log.length?`<div><h3>History</h3>${log.map(x=>`<div class="logrow"><span class="muted">${fmtDate(x.d)}</span><span>${esc(x.t)}</span></div>`).join('')}</div>`:''}
   </div>`;
 }
+/* ---------- editing a sheep ----------
+   Sends the same "upsert" change the phone app sends; the sheet's script applies it
+   (and, for a new tag, moves the lambs' mother links and the history to it). */
+const REC_FIELDS=['tag','dam','dob','sex','birth','castrated','health','healthDate','deworms','vacc','hoof','shipFlag','shipped','died','cause','notes','added','updated'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function normTag(s){
+  s=String(s||'').trim();if(!s)return '';
+  if(/^[\d\s-]+$/.test(s)){const d=s.replace(/\D/g,'');
+    if(d.length===9)return `124000-${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`;
+    if(d.length===15&&d.startsWith('124000'))return `124000-${d.slice(6,9)}-${d.slice(9,12)}-${d.slice(12)}`;}
+  return s;
+}
+function editForm(tag){
+  const r=S.byTag.get(tag);if(!r)return `<p class="muted" style="padding:14px">${esc(tag)} isn’t in the flock sheet any more.</p>`;
+  const sel=(id,opts)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
+  return `<div class="form edit">
+    <div><label for="eT">Tag</label><input id="eT" value="${esc(r.tag)}" autocomplete="off" spellcheck="false"></div>
+    <div><label for="eDam">Mother tag</label><input id="eDam" value="${esc(r.dam)}" autocomplete="off" spellcheck="false"></div>
+    <div class="two"><div><label for="eSex">Sex</label>${sel('eSex',[['F','Female'],['M','Male'],['','Unknown']])}</div>
+      <div><label for="eDob">Date of birth</label><input type="date" id="eDob" value="${esc(r.dob)}"></div></div>
+    <div class="two"><div><label for="eB">Born as</label>${sel('eB',[[0,'—'],[1,'Single'],[2,'Twin'],[3,'Triplet'],[4,'Quad']])}</div>
+      <div><label for="eH">Health score</label>${sel('eH',[[0,'Not scored'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']])}</div></div>
+    <div class="three"><div><label for="eW">Times dewormed</label><input type="number" id="eW" min="0" value="${r.deworms||0}"></div>
+      <div><label for="eV">Times vaccinated</label><input type="number" id="eV" min="0" value="${r.vacc||0}"></div>
+      <div><label for="eHo">Hoof trims</label><input type="number" id="eHo" min="0" value="${r.hoof||0}"></div></div>
+    <div class="two"><div><label for="eSh">Shipped on</label><input type="date" id="eSh" value="${esc(r.shipped)}"></div>
+      <div><label for="eD">Died on</label><input type="date" id="eD" value="${esc(r.died)}"></div></div>
+    <div><label for="eCa">Cause of death</label><input id="eCa" value="${esc(r.cause)}" list="causeList"><datalist id="causeList">${[...new Set(S.recs.map(x=>x.cause).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+    <div class="checks"><label><input type="checkbox" id="eC" ${r.castrated?'checked':''}> Castrated</label><label><input type="checkbox" id="eF" ${r.shipFlag?'checked':''}> Flagged to ship</label></div>
+    <div><label for="eN">Notes</label><textarea id="eN" rows="3">${esc(r.notes)}</textarea></div>
+    <div id="eOut"></div>
+    <div class="two"><button class="btn" data-pback>Cancel</button><button class="btn primary" id="eSave">Save to the sheet</button></div>
+    <p class="muted small" style="margin:0">Saved straight to the Google Sheet. Phones pick it up at their next sync.</p>
+  </div>`;
+}
+function fillEdit(tag){const r=S.byTag.get(tag);if(!r)return;$('#eSex').value=r.sex||'';$('#eB').value=String(r.birth||0);$('#eH').value=String(r.health||0)}
+async function saveEdit(){
+  const v=S.stack[S.stack.length-1];const tag=v.tag;const r=S.byTag.get(tag);const out=$('#eOut');
+  const say=(m,k)=>out.innerHTML=`<p class="note ${k||''}">${m}</p>`;
+  if(!r)return say('This sheep isn’t in the sheet any more.','bad');
+  const nt=normTag($('#eT').value);if(!nt)return say('The tag can’t be empty.','bad');
+  if(nt!==tag&&S.byTag.has(nt))return say(`${esc(nt)} is already used by another sheep.`,'bad');
+  const dam=normTag($('#eDam').value);if(dam&&dam===nt)return say('A sheep can’t be its own mother.','bad');
+  const n=Object.assign({},r,{tag:nt,dam,sex:$('#eSex').value,dob:$('#eDob').value,birth:+$('#eB').value,deworms:+$('#eW').value||0,vacc:+$('#eV').value||0,hoof:+$('#eHo').value||0,
+    shipped:$('#eSh').value,died:$('#eD').value,cause:$('#eCa').value.trim(),castrated:$('#eC').checked,shipFlag:$('#eF').checked,notes:$('#eN').value.trim()});
+  const h=+$('#eH').value;if(h!==r.health){n.health=h;n.healthDate=todayISO()}
+  if(!n.died)n.cause='';
+  n.updated=new Date().toISOString();
+  const rec={};REC_FIELDS.forEach(f=>rec[f]=n[f]);
+  const ops=[{id:uid(),type:'upsert',rec,oldTag:nt!==tag?tag:undefined}];
+  if(nt!==tag)ops.push({id:uid(),type:'log',tag:nt,d:todayISO(),t:`Tag changed from ${tag}`});
+  const btn=$('#eSave');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const d=await api({action:'ops',ops});
+    if(!(d.applied||[]).includes(ops[0].id))throw new Error('The sheet didn’t accept the change');
+    try{localStorage.setItem('bhd.cache',JSON.stringify({sheep:d.sheep,scans:d.scans,log:d.log}))}catch(e){}
+    load(d);S.lastSync=new Date().toISOString();store.set('lastSync',S.lastSync);S.err='';
+    S.stack.pop();const top=S.stack[S.stack.length-1];if(top&&top.type==='sheep')top.tag=nt;else S.stack.push({type:'sheep',tag:nt});
+    // lists already open show the sheep as they were; reopen them to see the change
+    S.stack.forEach(x=>{if(x.type==='list')x.items=x.items.map(o=>S.byTag.get(o.tag===tag?nt:o.tag)||o)});
+    renderAll(true);setSync();flash('Saved to the sheet');
+  }catch(e){btn.disabled=false;btn.textContent='Save to the sheet';
+    say(`Not saved: ${esc((navigator.onLine===false||e instanceof TypeError)?'no connection to the sheet':e.message)}. Your changes are still in the form.`,'bad')}
+}
+let flashT;function flash(m){const t=$('#tip');t.textContent=m;t.hidden=false;t.style.left='50%';t.style.top='auto';t.style.bottom='24px';t.style.transform='translateX(-50%)';clearTimeout(flashT);flashT=setTimeout(()=>{t.hidden=true;t.style.bottom='';t.style.transform=''},2200)}
+
 function exportCSV(){
   const v=S.stack[S.stack.length-1];if(!v||v.type!=='list')return;const {cols,rows}=sortedRows(v);
   const q=s=>{s=String(s??'');return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
@@ -600,6 +673,8 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-pback]')){S.stack.pop();return renderPanel()}
   if(t.closest('[data-pwide]')){$('#panel').classList.toggle('wide');renderPanel();setTimeout(drawCharts,0);return}
   if(t.closest('[data-csv]'))return exportCSV();
+  const ed=t.closest('[data-edit]');if(ed){S.stack.push({type:'edit',tag:ed.dataset.edit});return renderPanel()}
+  if(t.closest('#eSave'))return saveEdit();
   const th=t.closest('th[data-sort]');if(th){const v=S.stack[S.stack.length-1];const k=th.dataset.sort;v.sort=v.sort&&v.sort[0]===k?[k,-v.sort[1]]:[k,1];return renderPanel()}
   if(t.closest('#cfgSave'))return saveConfig();
   if(t.closest('#gear')){S.stack=[{type:'settings'}];return renderPanel()}
