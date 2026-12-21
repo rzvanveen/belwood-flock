@@ -4,6 +4,14 @@ name: Build APK
 # The app checks the latest release and offers "Update app" when it is newer.
 on:
   push:
+    # only when the phone app itself changes (not the dashboard or docs)
+    paths:
+      - 'app/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:

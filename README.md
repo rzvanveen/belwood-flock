@@ -59,6 +59,23 @@ then install as above and reconnect with the Web app URL and PIN.
   at their next sync (every minute while open, and whenever the app is reopened).
 - The phone's Back button closes the open panel first, then returns to Stats.
 
+## Desktop dashboard
+
+Statistics for the flock (charts, trends, rankings) at **https://rzvanveen.github.io/belwood-flock/**.
+
+1. Open the address in Chrome or Edge on the computer.
+2. Enter the same Web app address and farm PIN as the phones → **Connect**. The dashboard only reads the sheet.
+3. Install it as a desktop app: click the install icon at the right of the address bar (or menu → **Install**).
+   It gets its own window and Start-menu icon.
+
+Click any bar, segment, ewe or number to list the sheep behind it in the panel on the right; click a sheep for its
+details, sort by any column, filter, or export the list as CSV. The **Year** buttons at the top filter the charts
+marked with a year badge. The dashboard refreshes from the sheet every 5 minutes while open.
+
+Every push that changes `dashboard/` republishes it (about a minute). Installed copies load the new version
+the next time they open; there is nothing to install. Pushes that change only the dashboard do not build a new
+phone version.
+
 ## What's in this folder
 
 | Path | What it is |
@@ -66,4 +83,6 @@ then install as above and reconnect with the Web app URL and PIN.
 | `app/src/main/assets/index.html` | The app itself (stats, flock list, record forms, sync) |
 | `app/src/main/java/.../MainActivity.kt` | The Android shell that shows the app |
 | `apps-script/Code.gs` | The Google Sheet backend |
-| `.github/workflows/build-apk.yml` | Builds the APK on GitHub |
+| `.github/workflows/build-apk.yml` | Builds and releases the phone app when `app/` changes |
+| `dashboard/` | The desktop dashboard (one page, plus what makes it installable) |
+| `.github/workflows/pages.yml` | Publishes the dashboard when `dashboard/` changes |
