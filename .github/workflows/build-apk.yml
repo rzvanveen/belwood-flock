@@ -1,12 +1,19 @@
 name: Build APK
 
+# Every push to main builds a signed app and publishes it as a GitHub Release.
+# The app checks the latest release and offers "Update app" when it is newer.
 on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      BH_VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -16,9 +23,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+
+      - name: Unpack signing key
+        env:
+          BH_KEYSTORE_B64: ${{ secrets.BH_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$BH_KEYSTORE_B64" ]; then echo "::error::Signing key secret BH_KEYSTORE_B64 is missing"; exit 1; fi
+          echo "$BH_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          echo "BH_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+
+      - name: Build signed APK
+        env:
+          BH_KEYSTORE_PASSWORD: ${{ secrets.BH_KEYSTORE_PASSWORD }}
+          BH_KEY_ALIAS: ${{ secrets.BH_KEY_ALIAS }}
+        run: |
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk belwood-flock.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: belwood-flock-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: belwood-flock.apk
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git log -1 --pretty=%B > notes.txt
+          gh release create "v${{ github.run_number }}" belwood-flock.apk \
+            --title "Version ${{ github.run_number }}" --notes-file notes.txt --latest

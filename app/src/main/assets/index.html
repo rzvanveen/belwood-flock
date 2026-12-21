@@ -46,6 +46,11 @@ header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
 .sync{background:none;border:0;cursor:pointer;margin-left:auto;font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
 .dot.ok{background:var(--good)}.dot.bad{background:var(--bad)}
+/* "new version ready" bar under the header */
+.updbar{border-top:1px solid var(--line);background:var(--good-bg)}
+.updbar .wrap{display:flex;align-items:center;gap:10px;padding-block:8px;font-weight:600;font-size:.9rem}
+.updbar .wrap span{flex:1;min-width:0}
+.updbar .btn{padding:7px 12px;white-space:nowrap}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -197,7 +202,7 @@ textarea{min-height:90px;resize:vertical}
     <div><h1>Belwood Hills</h1><small>Flock records</small></div>
   </div>
   <button class="sync" id="sync" type="button" title="Sync now" onclick="sync()"><span class="dot" id="syncDot"></span><span id="syncText">Starting…</span></button>
-</div></header>
+</div><div class="updbar" id="updBar" hidden></div></header>
 
 <main class="wrap" id="main"></main>
 
@@ -332,11 +337,63 @@ function updateSync(){
 function init(){
   try{const c=JSON.parse(localStorage.getItem('bh.cache')||'null');if(c)loadSnapshot(c)}catch(e){}
   if(!CFG.url){S.loaded=true;if(S.tab!=='more')S.tab='more'}
-  render();updateSync();sync();
+  render();updateSync();sync();checkUpdate(true);
   setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
   setInterval(updateSync,30000);
-  window.addEventListener('online',sync);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+  window.addEventListener('online',()=>{sync();checkUpdate(false)});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;sync();
+    if(U.state==='installing'){U.state='';drawUpd()} // back from the installer without updating
+    checkUpdate(false)});
+}
+
+/* ---------- app updates ----------
+   Each push to GitHub publishes a new numbered release. The phone app (window.BHApp)
+   knows its own number; when the latest release is newer, offer "Update app". */
+const APP=window.BHApp||null;
+const RELEASES='https://api.github.com/repos/rzvanveen/belwood-flock/releases/latest';
+const myVersion=()=>{try{return APP?APP.versionCode():0}catch(e){return 0}};
+const U={latest:null,notes:'',url:'',checking:false,checkedAt:0,err:'',state:'',detail:''};
+const updAvail=()=>!!(APP&&U.url&&U.latest>myVersion());
+const updBusy=()=>['progress','installing','permission'].includes(U.state);
+async function checkUpdate(force){
+  if(!APP||U.checking||updBusy())return;
+  if(!force&&Date.now()-U.checkedAt<36e5)return; // at most hourly unless asked
+  U.checking=true;U.err='';drawUpd();
+  try{
+    const r=await fetch(RELEASES,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(r.status===404){U.latest=0;U.url=''}
+    else{if(!r.ok)throw new Error('GitHub replied '+r.status);
+      const j=await r.json();const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+      U.latest=parseInt(String(j.tag_name||'').replace(/\D/g,''),10)||0;U.notes=String(j.body||'').trim();U.url=a?a.browser_download_url:''}
+    U.checkedAt=Date.now();
+  }catch(e){U.err=(navigator.onLine===false||e instanceof TypeError)?'no signal':(e.message||'error')}
+  U.checking=false;drawUpd();
+}
+function startUpdate(){if(!updAvail()||updBusy())return;U.state='progress';U.detail='0';drawUpd();APP.installUpdate(U.url)}
+// called by the Android shell while it downloads and installs
+window.bhUpdateStatus=(s,d)=>{U.state=s;U.detail=d||'';drawUpd();if(s==='error')toast('Update failed: '+U.detail)};
+function updMsg(){
+  if(U.state==='progress')return `Downloading… ${U.detail}%`;
+  if(U.state==='installing')return 'Opening the installer…';
+  if(U.state==='permission')return 'Allow “Install unknown apps” for Belwood Flock, then come back.';
+  if(U.state==='blocked')return 'The update needs permission to install. Tap Update app to try again.';
+  return '';
+}
+const updBtn=()=>`<button class="btn primary" data-upd="go" ${updBusy()?'disabled':''}>${updBusy()?'Updating…':'Update app'}</button>`;
+function updBody(){
+  if(!APP)return `<p class="small muted" style="margin:0">App updates are offered in the phone app.</p>`;
+  const msg=updMsg();
+  const status=U.checking?'Checking for updates…':U.err?`Couldn’t check for updates (${esc(U.err)}).`:updAvail()?`Version ${U.latest} is ready to install.`:U.latest!=null?'Up to date.':'';
+  return `<p class="note">This phone has version ${myVersion()}. ${status}</p>
+    ${msg?`<p class="note warn">${msg}</p>`:''}
+    ${updAvail()&&U.notes?`<div class="small"><strong>What’s new</strong><p class="muted" style="white-space:pre-line;margin:4px 0 0">${esc(U.notes)}</p></div>`:''}
+    <div class="actions">${updAvail()?updBtn():`<button class="btn" data-upd="check" ${U.checking?'disabled':''}>Check for updates</button>`}</div>`;
+}
+function drawUpd(){
+  const bar=$('#updBar');
+  if(bar){const show=updAvail();bar.hidden=!show;
+    if(show)bar.innerHTML=`<div class="wrap"><span>${esc(updMsg()||`New version ${U.latest} is ready`)}</span>${updBtn()}</div>`}
+  const el=$('#appUpd');if(el)el.innerHTML=updBody();
 }
 function setSync(k,t){$('#syncDot').className='dot '+k;$('#syncText').textContent=t}
 const REC_FIELDS=['tag','dam','dob','sex','birth','castrated','health','healthDate','deworms','vacc','hoof','shipFlag','shipped','died','cause','notes','added','updated'];
@@ -579,7 +636,9 @@ function viewMore(){
   </div></section>
   <section class="block"><div class="sec-head"><h2>New lamb tags</h2></div>
   <div class="card pad form"><div class="field"><label for="prefix">Tag prefix for short numbers</label><input type="text" id="prefix" value="${esc(store.get('prefix',guessPrefix()))}">
-  <span class="hint muted">When you type just “212” for a lamb, it becomes this prefix + 212. Saved on this phone.</span></div></div></section>`;
+  <span class="hint muted">When you type just “212” for a lamb, it becomes this prefix + 212. Saved on this phone.</span></div></div></section>
+  <section class="block"><div class="sec-head"><h2>App</h2></div>
+  <div class="card pad form" id="appUpd">${updBody()}</div></section>`;
 }
 async function saveConfig(){
   const url=$('#cfgUrl').value.trim(),pin=$('#cfgPin').value.trim(),out=$('#cfgOut');
@@ -746,7 +805,7 @@ function form(which,tag){const F={
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab],[data-open],[data-form],[data-act],[data-filter],[data-year],[data-toggle],[data-goflock],[data-proall],[data-showmore],[data-back],[data-close],#cfgSave,#syncNow');
+  const t=e.target.closest('[data-tab],[data-open],[data-form],[data-act],[data-filter],[data-year],[data-toggle],[data-goflock],[data-proall],[data-showmore],[data-back],[data-close],[data-upd],#cfgSave,#syncNow');
   if(!t){if(e.target.id==='sheet')closeSheet();return}
   const d=t.dataset;
   if(d.tab!==undefined&&t.closest('nav.tabs,.empty')){go(d.tab);return}
@@ -762,6 +821,8 @@ document.addEventListener('click',async e=>{
   if(d.toggle){S['open_'+d.toggle]=!S['open_'+d.toggle];render();return}
   if(d.proall!==undefined){S.proAll=!S.proAll;render();return}
   if(d.showmore!==undefined){S.showN+=300;renderList();return}
+  if(d.upd==='go')return startUpdate();
+  if(d.upd==='check')return checkUpdate(true);
   if(t.id==='cfgSave')return saveConfig();
   if(t.id==='syncNow'){sync();return}
 });

@@ -30,24 +30,27 @@ Only share the address and PIN with people who should edit the flock.
 If you change the script later: **Deploy → Manage deployments → edit (pencil) → Version: New version → Deploy**
 so the same address keeps working.
 
-## 3. Build the APK
+## 3. How the app is built and updated
 
-**Option A — GitHub (no software to install)**
-1. Create a free account at github.com and a new **private** repository.
-2. Upload everything in this folder (keep the folder structure, including `.github`).
-3. Open the **Actions** tab → **Build APK**. It runs automatically on upload (about 5 minutes).
-4. Open the finished run → **Artifacts → belwood-flock-apk** → download and unzip → `app-debug.apk`.
+Every push to the `main` branch on GitHub builds a new, numbered version of the app (about 5 minutes)
+and publishes it under **Releases** as `belwood-flock.apk`. The build is signed with the farm's permanent
+key (kept as repository secrets `BH_KEYSTORE_B64`, `BH_KEYSTORE_PASSWORD`, `BH_KEY_ALIAS`; a backup is kept
+outside the repo). Phones only accept an update signed with that same key.
 
-**Option B — Android Studio**
-1. Install Android Studio, choose **Open** and select this folder.
-2. Let it sync, then **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
-3. The file is at `app/build/outputs/apk/debug/app-debug.apk`.
+When a phone opens the app it checks for a newer release. If there is one, a green bar says
+**New version N is ready → Update app**. Tapping it downloads the update and opens Android's installer;
+tap **Update**. The first time, Android asks to allow "Install unknown apps" for Belwood Flock. Allow it and
+come back. The Data tab's **App** section shows the version on this phone and what's new.
 
-## 4. Install on each phone
+## 4. Install on a phone for the first time
 
-1. Send `app-debug.apk` to the phone (email, Google Drive, USB).
-2. Open it; allow "Install unknown apps" for the app you opened it from when Android asks.
+1. On the phone, open **github.com/rzvanveen/belwood-flock/releases/latest** and download `belwood-flock.apk`.
+2. Open it; allow "Install unknown apps" for the browser when Android asks.
 3. Open **Belwood Flock** → it starts on the **Data** tab → paste the Web app URL and PIN → **Connect**.
+
+If an older copy of the app is installed that was not built this way (versions before the Update app button),
+Android refuses to install over it. Sync first (the top-right shows no changes waiting), uninstall the old app,
+then install as above and reconnect with the Web app URL and PIN.
 
 ## Everyday use
 
