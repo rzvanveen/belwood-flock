@@ -40,6 +40,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--page);border-bottom
 .brand small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
 .slicer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .slicer>span{font-size:12px;font-weight:700;color:var(--ink2);margin-right:2px}
+.slicer>span.sep{width:1px;height:20px;background:var(--line);margin:0 8px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;font-weight:600}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .top .right{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -177,7 +178,10 @@ function tagHTML(t){
 /* ---------- state & data ---------- */
 const CFG={get url(){return store.get('url','')},get pin(){return store.get('pin','')}};
 const S={recs:[],byTag:new Map(),scans:{},loaded:false,year:store.get('year','all'),start:THIS_YEAR,
-  syncing:false,err:'',lastSync:store.get('lastSync',''),ewesAll:false,stack:[],sel:null};
+  life:store.get('life','all'),syncing:false,err:'',lastSync:store.get('lastSync',''),stack:[],sel:null};
+// the All / Alive / Dead filter at the top. "Alive" means still on the farm (not died, not shipped).
+const LIFE=[['all','All'],['alive','Alive'],['dead','Dead']];
+const lifeOK=r=>S.life==='all'||(S.life==='alive'?!r.died&&!r.shipped:!!r.died);
 const blank=()=>({tag:'',dam:'',dob:'',sex:'',birth:0,castrated:false,health:0,healthDate:'',deworms:0,vacc:0,hoof:0,shipFlag:false,shipped:'',died:'',cause:'',notes:'',added:'',updated:'',log:[]});
 
 function load(d){
@@ -333,7 +337,7 @@ const EWE_COLS=['tag','status','dob','age','multAlive','multLambs','mult','lambs
 /* ---------- the dashboard ---------- */
 function view(){
   P=[];CH=[];
-  const all=S.recs,today=todayISO(),Y=S.year,yrs=S.years;
+  const all=S.recs.filter(lifeOK),today=todayISO(),Y=S.year,yrs=S.years;
   const inP=d=>d&&yr(d)>=S.start&&(Y==='all'||yr(d)===+Y);
   const per=Y==='all'?`since ${S.start}`:`in ${Y}`;
   const on=all.filter(alive);
@@ -368,8 +372,9 @@ function view(){
     colItems:i=>bornY[i],colTitle:i=>`Lambs born ${yrs[i]}`});
 
   /* lambs per ewe */
-  const lambedY=yrs.map(y=>{const dams=new Set(all.filter(r=>yr(r.dob)===y&&r.dam).map(r=>r.dam));return [...dams].map(t=>S.byTag.get(t)).filter(Boolean)});
-  const ewesJan=yrs.map(y=>all.filter(r=>r.sex==='F'&&onHand(r,`${y}-01-01`)&&(ageAt(r,`${y}-01-01`)??2)>=1));
+  // ewes are the denominator, so they are not filtered: with "Alive" this reads as surviving lambs per ewe
+  const lambedY=yrs.map(y=>{const dams=new Set(S.recs.filter(r=>yr(r.dob)===y&&r.dam).map(r=>r.dam));return [...dams].map(t=>S.byTag.get(t)).filter(Boolean)});
+  const ewesJan=yrs.map(y=>S.recs.filter(r=>r.sex==='F'&&onHand(r,`${y}-01-01`)&&(ageAt(r,`${y}-01-01`)??2)>=1));
   const withDam=yrs.map(y=>all.filter(r=>yr(r.dob)===y&&r.dam).length);
   const perLambed=yrs.map((y,i)=>lambedY[i].length?withDam[i]/lambedY[i].length:0);
   const perEwe=yrs.map((y,i)=>ewesJan[i].length?bornY[i].length/ewesJan[i].length:0);
@@ -387,13 +392,13 @@ function view(){
     pickTitle:i=>`Ewes scanned in ${scanYrs[i]}`,colsAt:i=>scanCols(scanYrs[i])}):`<div class="empty-chart small">No pregnancy scans recorded yet.</div>`;
 
   /* ewes with the most multiples still on the farm */
-  const ewePool=all.filter(r=>r.sex==='F'&&(S.ewesAll||alive(r))).filter(r=>eweStats(r.tag).mult>0)
+  const ewePool=all.filter(r=>r.sex==='F'&&eweStats(r.tag).mult>0)
     .sort((a,b)=>{const A=eweStats(a.tag),B=eweStats(b.tag);return B.multAlive-A.multAlive||B.multLambs-A.multLambs||B.trips-A.trips||a.tag.localeCompare(b.tag)});
   const top=ewePool.slice(0,12);
   const eweBars=hbars(top.map(r=>{const e=eweStats(r.tag);return {labelHTML:tagHTML(r.tag)+(alive(r)?'':` <span class="muted small">${status(r).toLowerCase()}</span>`),label:r.tag,v:e.multAlive,total:e.multLambs,
     show:`${e.multAlive} of ${e.multLambs}`,title:`Lambs of ${r.tag} from multiple births`,items:e.mLambs,
     tip:`<b>${esc(r.tag)}</b><br>${e.twins} × twins, ${e.trips} × triplets+<br>${e.multLambs} lambs from multiples, ${e.multAlive} on the farm now`}}),{cls:'s1',max:Math.max(1,...top.map(r=>eweStats(r.tag).multLambs))});
-  const eweAllPick=pick({title:`Ewes with multiple births${S.ewesAll?'':' (on the farm)'}`,items:ewePool,cols:EWE_COLS,sort:['multAlive',-1]});
+  const eweAllPick=pick({title:`Ewes with multiple births${S.life==='all'?'':` (${S.life})`}`,items:ewePool,cols:EWE_COLS,sort:['multAlive',-1]});
 
   /* lambs from multiples by birth year and where they are now */
   const multY=bornY.map(a=>a.filter(r=>litterSize(r)>=2));
@@ -459,8 +464,7 @@ function view(){
     ${card('Lambs born by litter size','Litter size comes from the ewe’s lambs that year, or the lamb’s “born as”',litChart)}
     ${card('Lambs per ewe','Lambs born divided by ewes that lambed, and by all ewes 1 year or older on the farm on 1 January',perChart)}
     ${card('Ewes with the most multiples still on the farm','Solid: her lambs from twin or triplet births still on the farm. Faint: all her lambs from multiples. Click a ewe for those lambs.',
-      eweBars+`<button class="morelink" data-p="${eweAllPick}">Show all ${fmt(ewePool.length)} ewes →</button>`,
-      {tools:`<button class="chip" data-ewesall aria-pressed="${S.ewesAll}">Include shipped &amp; dead ewes</button>`})}
+      eweBars+`<button class="morelink" data-p="${eweAllPick}">Show all ${fmt(ewePool.length)} ewes →</button>`)}
     ${card('Lambs from multiple births','By birth year, and where they are now',multChart)}
     ${card('Pregnancy scan vs actual','Lambs the scan expected, and lambs those ewes actually had',scanChart)}
   </div></section>
@@ -508,7 +512,8 @@ async function saveConfig(){
 
 /* ---------- rendering ---------- */
 function renderSlicer(){
-  $('#slicer').innerHTML=S.loaded&&S.recs.length?`<span>Year</span>${['all',...S.years].map(y=>`<button class="chip" data-year="${y}" aria-pressed="${String(S.year)===String(y)}">${y==='all'?'All years':y}</button>`).join('')}`:'';
+  $('#slicer').innerHTML=S.loaded&&S.recs.length?`<span>Show</span>${LIFE.map(([k,l])=>`<button class="chip" data-life="${k}" aria-pressed="${S.life===k}" title="${k==='alive'?'Sheep still on the farm':k==='dead'?'Sheep that have died':'Every sheep in the records, including shipped'}">${l}</button>`).join('')}
+    <span class="sep"></span><span>Year</span>${['all',...S.years].map(y=>`<button class="chip" data-year="${y}" aria-pressed="${String(S.year)===String(y)}">${y==='all'?'All years':y}</button>`).join('')}`:'';
 }
 function renderAll(soft){
   renderSlicer();
@@ -590,7 +595,7 @@ document.addEventListener('click',e=>{
   const row=t.closest('[data-row]');if(row)return openSheep(row.dataset.row);
   const p=t.closest('[data-p]');if(p){const o=P[+p.dataset.p];if(o)openPick(o,p.matches('.mark,.hb')?p:null);return}
   const y=t.closest('[data-year]');if(y){S.year=y.dataset.year==='all'?'all':+y.dataset.year;store.set('year',S.year);closePanel();renderAll(true);return}
-  if(t.closest('[data-ewesall]')){S.ewesAll=!S.ewesAll;renderAll(true);return}
+  const lf=t.closest('[data-life]');if(lf){S.life=lf.dataset.life;store.set('life',S.life);closePanel();renderAll(true);return}
   if(t.closest('[data-pclose]'))return closePanel();
   if(t.closest('[data-pback]')){S.stack.pop();return renderPanel()}
   if(t.closest('[data-pwide]')){$('#panel').classList.toggle('wide');renderPanel();setTimeout(drawCharts,0);return}

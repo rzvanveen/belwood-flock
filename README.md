@@ -69,8 +69,9 @@ Statistics for the flock (charts, trends, rankings) at **https://rzvanveen.githu
    It gets its own window and Start-menu icon.
 
 Click any bar, segment, ewe or number to list the sheep behind it in the panel on the right; click a sheep for its
-details, sort by any column, filter, or export the list as CSV. The **Year** buttons at the top filter the charts
-marked with a year badge. The dashboard refreshes from the sheet every 5 minutes while open.
+details, sort by any column, filter, or export the list as CSV. **Show: All / Alive / Dead** at the top filters
+every chart, number and list ("Alive" = still on the farm; shipped sheep appear under All). The **Year** buttons
+filter the charts marked with a year badge. The dashboard refreshes from the sheet every 5 minutes while open.
 
 Every push that changes `dashboard/` republishes it (about a minute). Installed copies load the new version
 the next time they open; there is nothing to install. Pushes that change only the dashboard do not build a new
