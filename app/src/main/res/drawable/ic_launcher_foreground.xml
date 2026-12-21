@@ -1,22 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Yellow ear tag, the same mark as the app header -->
+<!-- Sheep face with an orange ear tag, on the slate background (wool and slate theme).
+     Drawn in a 110-unit sketch space centred on (115,92), scaled into the adaptive-icon safe zone.
+     The eyes are holes in the face, so the monochrome (themed) icon keeps them. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:scaleX="1.9" android:scaleY="1.9" android:translateX="21.7" android:translateY="21.7">
-        <path
-            android:fillColor="@color/tag_yellow"
-            android:strokeColor="@color/tag_edge"
-            android:strokeWidth="1"
-            android:fillType="evenOdd"
-            android:pathData="M8,5h18a3,3 0,0 1,3 3v12a9,9 0,0 1,-9 9h-6a9,9 0,0 1,-9 -9V8a3,3 0,0 1,3 -3z M14.7,10a2.3,2.3 0,1 0,4.6 0a2.3,2.3 0,1 0,-4.6 0z" />
-        <path
-            android:fillColor="#00000000"
-            android:strokeColor="@color/pasture"
-            android:strokeWidth="1.6"
-            android:strokeLineCap="round"
-            android:pathData="M11.5,18h11M11.5,22h7" />
+    <group android:scaleX="0.68" android:scaleY="0.68" android:translateX="-24.2" android:translateY="-8.56">
+        <group android:rotation="-18" android:pivotX="86" android:pivotY="94">
+            <path android:fillColor="@color/face"
+                android:pathData="M71,94a15,6.5 0 1,0 30,0a15,6.5 0 1,0 -30,0z" />
+        </group>
+        <group android:rotation="18" android:pivotX="144" android:pivotY="94">
+            <path android:fillColor="@color/face"
+                android:pathData="M129,94a15,6.5 0 1,0 30,0a15,6.5 0 1,0 -30,0z" />
+        </group>
+        <path android:fillColor="@color/tag_orange" android:strokeColor="@color/tag_edge" android:strokeWidth="1.2"
+            android:pathData="M148.5,97h7a2.5,2.5 0 0,1 2.5,2.5v9a2.5,2.5 0 0,1 -2.5,2.5h-7a2.5,2.5 0 0,1 -2.5,-2.5v-9a2.5,2.5 0 0,1 2.5,-2.5z" />
+        <path android:fillColor="@color/face" android:fillType="evenOdd"
+            android:pathData="M98,103a17,25 0 1,0 34,0a17,25 0 1,0 -34,0z M104.8,99a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M118.8,99a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z" />
+        <path android:fillColor="@color/wool"
+            android:pathData="M86,76a12,12 0 1,0 24,0a12,12 0 1,0 -24,0z M120,76a12,12 0 1,0 24,0a12,12 0 1,0 -24,0z M101,70a14,14 0 1,0 28,0a14,14 0 1,0 -28,0z M97,82a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z M115,82a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z" />
+        <path android:fillColor="#00000000" android:strokeColor="@color/slate" android:strokeWidth="2"
+            android:strokeLineCap="round" android:pathData="M110,119Q115,123 120,119" />
     </group>
 </vector>

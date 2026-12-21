@@ -3,6 +3,7 @@ package ca.belwoodhills.flock
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +14,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import java.io.File
 import java.net.HttpURLConnection
@@ -195,6 +197,19 @@ class MainActivity : Activity() {
             packageManager.getPackageInfo(packageName, 0).versionName ?: ""
 
         @JavascriptInterface fun installUpdate(url: String) = startUpdate(url)
+
+        /** Match the status and navigation bars to the page's colours (light, or dark if chosen). */
+        @JavascriptInterface fun setBars(color: String, dark: Boolean) {
+            val c = try { Color.parseColor(color) } catch (e: IllegalArgumentException) { return }
+            runOnUiThread {
+                @Suppress("DEPRECATION") window.statusBarColor = c
+                @Suppress("DEPRECATION") window.navigationBarColor = c
+                WindowInsetsControllerCompat(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
     }
 
     companion object {
