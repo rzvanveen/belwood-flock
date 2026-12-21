@@ -59,6 +59,20 @@ then install as above and reconnect with the Web app URL and PIN.
   at their next sync (every minute while open, and whenever the app is reopened).
 - The phone's Back button closes the open panel first, then returns to Stats.
 
+### Flock check (running everything through the barn)
+
+Record → **Flock check (barn)**. Pick the date and whether every sheep is being dewormed or vaccinated, then
+type each tag as the sheep comes through (last digits work), give a health score, adjust the ticks, and
+**Save & next sheep**. Each sheep is saved right away (queued if there's no signal), and progress is kept on
+that phone, so you can pause, close the app and carry on later. Use one phone for the check: progress isn't
+shared between phones.
+
+- A sheep recorded as shipped or dead that turns up in the barn is put back on the farm.
+- A tag that isn't in the records can be added on the spot.
+- Saving the same sheep twice updates it rather than counting a deworming twice.
+- **Finish & review** lists every sheep that is on the farm in the records but wasn't seen. Tick the ones that
+  are gone and mark them shipped or died in one go; leave any that are just elsewhere.
+
 ## Desktop dashboard
 
 Statistics for the flock (charts, trends, rankings) at **https://rzvanveen.github.io/belwood-flock/**.

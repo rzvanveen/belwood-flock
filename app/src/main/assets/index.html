@@ -178,6 +178,15 @@ textarea{min-height:90px;resize:vertical}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
+/* flock check */
+.chk-prog{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.chk-prog b{font-family:var(--f-display);font-size:1.15rem}
+input.big{font-size:1.3rem;font-family:var(--f-mono);letter-spacing:.04em}
+.chk-card{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.chk-list{display:flex;flex-direction:column;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.chk-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-top:1px solid var(--line);cursor:pointer}
+.chk-row:first-child{border-top:0}
+.chk-row input{width:20px;height:20px;flex:none}
 .checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer}
 .lamb-row{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .lamb-row .full{grid-column:1 / -1}
@@ -599,6 +608,7 @@ function renderList(){const el=$('#list');if(!el)return;const L=filtered();
 
 /* ---------- RECORD ---------- */
 const ICON={
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v14H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>',
   lamb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a3 3 0 0 1 5-2 3 3 0 0 1 5 1 3 3 0 0 1 1 5 3 3 0 0 1-4 2H9a3 3 0 0 1-3-3 2.5 2.5 0 0 1 0-3z"/><path d="M9 16v3M14 16v3M17 9l3-1"/></svg>',
   health:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
   scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.5"/></svg>',
@@ -612,6 +622,7 @@ function viewRecord(){
   const t=(k,ic,a,b)=>`<button class="tile" data-form="${k}" ${S.canWrite?'':'disabled'}>${ICON[ic]}<div><strong>${a}</strong><span>${b}</span></div></button>`;
   return `<section class="block"><div class="sec-head"><h2>Record</h2><span class="muted">saved on this phone, sent to the sheet</span></div>${ro}
   <div class="tiles">
+    ${t('check','check',CHK.s?'Flock check · in progress':'Flock check (barn)',CHK.s?`${fmt(Object.keys(CHK.s.seen).length)} checked so far. Tap to carry on or finish.`:'Every sheep through the barn: confirm it’s here, health score, deworm, vaccinate. Then fix the ones not seen.')}
     ${t('lambing','lamb','Lambing','Ewe gave birth: tag the lambs, singles to quads, stillborn too.')}
     ${t('health','health','Health check & treatment','Score 1–5, deworm, vaccinate, hoof trim, notes. Several sheep at once.')}
     ${t('scan','scan','Pregnancy scan','Quick entry of scan counts, one ewe after another.')}
@@ -801,7 +812,138 @@ function form(which,tag){const F={
        $('#eNo').onclick=()=>drawSheet();$('#eYes').onclick=async()=>{try{await removeRec(tag);toast('Deleted');closeSheet();render(true)}catch(e){toast('Could not delete')}}}}}},
  shipall:()=>{const L=filtered();return {title:`Ship ${L.length} flagged sheep`,body:`<div class="form"><p class="muted" style="margin:0">Marks every sheep flagged to ship as shipped on this date and clears the flags.</p>${dateField('fDate','Ship date')}<button class="btn primary block" id="fSave">Mark ${L.length} shipped</button></div>`,
    after(){$('#fSave').onclick=async()=>{const d=$('#fDate').value;await saveMany(L.map(x=>{const r=fill(x);r.shipped=d;r.shipFlag=false;logEntry(r,'Shipped',d);return r}),`Marked ${L.length} shipped`);closeSheet()}}}},
+ check:checkView,
 };openSheet(F[which])}
+
+/* ---------- FLOCK CHECK: every sheep through the barn ----------
+   Progress is kept on the phone (bh.check) so the check survives closing the app.
+   Each sheep is saved as it is checked, through the same outbox as every other form. */
+const CHK={get s(){return store.get('check',null)},set s(v){store.set('check',v)}};
+let chkLast='';
+const chkExpected=()=>[...S.recs.values()].filter(r=>status(r)==='alive');
+const KIND_ORDER=['Ewe','Ewe lamb','Ram','Ram lamb','Wether','Sheep','Lamb'];
+function checkView(){const c=CHK.s;
+  if(!c)return {title:'Flock check',body:`<div class="form">
+    <p class="muted" style="margin:0">Go through every sheep in the barn. Type each tag, give a health score and tick what was done. Each sheep is saved as you go, even with no signal. At the end you’ll see which sheep the records say are on the farm but weren’t seen, and can mark them shipped or dead.</p>
+    ${dateField('cDate','Date of the check')}
+    <div class="field"><span class="lbl">Tick for every sheep to start with (you can untick one)</span><div class="checks"><label><input type="checkbox" id="cDW"> Dewormed</label><label><input type="checkbox" id="cDV"> Vaccinated</label></div></div>
+    <p class="note">${fmt(chkExpected().length)} sheep are on the farm in the records.</p>
+    <button class="btn primary block" id="cStart">Start the check</button></div>`,
+    after(){$('#cStart').onclick=()=>{CHK.s={date:$('#cDate').value||todayISO(),started:new Date().toISOString(),w:$('#cDW').checked,v:$('#cDV').checked,seen:{}};chkLast='';drawSheet();render(true)}}};
+  const seen=Object.keys(c.seen).length,left=chkExpected().filter(r=>!c.seen[r.tag]).length;
+  return {title:`Flock check · ${fmtDate(c.date)}`,body:`<div class="form">
+    <div class="chk-prog"><span><b>${fmt(seen)}</b> checked</span><span><b>${fmt(left)}</b> on-farm sheep not seen yet</span></div>
+    <div class="field"><label for="cT">Tag</label><input type="text" id="cT" class="big" autocomplete="off" inputmode="numeric" placeholder="Last digits or full tag" enterkeyhint="done"><span class="hint" id="cTH"></span></div>
+    <div id="cSheep"></div>
+    ${chkLast?`<p class="small muted" style="margin:0">${chkLast}</p>`:''}
+    <div class="actions"><button class="btn" id="cPause">Pause</button><button class="btn" id="cReview">Finish &amp; review</button></div></div>`,
+    after(){bindCheck()}};
+}
+function chkFields(prev,c){
+  const w=prev?prev.w:c.w,v=prev?prev.v:c.v;
+  return `<div class="field"><span class="lbl">Health score</span>${seg('cH',[['','—'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],prev?prev.h:'')}<span class="hint muted">1 = poor, 5 = excellent</span></div>
+    <div class="checks"><label><input type="checkbox" id="cW" ${w?'checked':''}> Dewormed</label><label><input type="checkbox" id="cV" ${v?'checked':''}> Vaccinated</label><label><input type="checkbox" id="cHf" ${prev&&prev.hf?'checked':''}> Hoof trim</label></div>
+    <div class="field"><label for="cN">Note</label><input type="text" id="cN" value="${esc(prev&&prev.note||'')}" placeholder="optional, e.g. lame front left"></div>`;
+}
+function chkCard(t,matches){
+  const r=S.recs.get(t),c=CHK.s,prev=c.seen[t],st=status(r);
+  const others=matches.filter(x=>x!==t);
+  return `<div class="chk-card">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tagHTML(t,{lg:true,link:false})}<span class="muted small">${kind(r)} · ${ageTxt(r)}${r.health?` · last health ${r.health}/5`:''}</span></div>
+    ${others.length?`<div class="small muted">Not this one? <span class="chips" style="display:inline-flex">${others.slice(0,5).map(x=>`<button type="button" class="chip" data-pick="${esc(x)}">…${esc(x.slice(-7))} · ${status(S.recs.get(x))}</button>`).join('')}</span></div>`:''}
+    ${st!=='alive'?`<p class="note warn" style="margin:0">Records say ${st==='shipped'?'shipped '+fmtDate(r.shipped):'died '+fmtDate(r.died)}. Saving puts it back on the farm.</p>`:''}
+    ${prev?`<p class="note" style="margin:0">Already checked this round. Saving again updates it.</p>`:''}
+    ${r.notes?`<p class="small muted" style="margin:0">Notes: ${esc(r.notes)}</p>`:''}
+    ${chkFields(prev,c)}
+    <button class="btn primary block" id="cSave">Save &amp; next sheep</button></div>`;
+}
+function chkNewCard(nt){const c=CHK.s;
+  return `<div class="chk-card">
+    <p class="note warn" style="margin:0">${esc(nt)} isn’t in the records. Check the number; if it’s right, add it to the flock.</p>
+    <div class="two"><div class="field"><label for="cSex">Sex</label><select id="cSex"><option value="F">Female</option><option value="M">Male</option><option value="">Unknown</option></select></div>
+      <div class="field"><label for="cY">Year born (if known)</label><input type="number" id="cY" inputmode="numeric" placeholder="e.g. 2022"></div></div>
+    ${chkFields(null,c)}
+    <button class="btn primary block" id="cSave">Add to the flock &amp; next</button></div>`;
+}
+function bindCheck(){
+  const i=$('#cT'),h=$('#cTH'),box=$('#cSheep');
+  const show=()=>{const v=i.value.trim();box.innerHTML='';if(!v){h.textContent='';h.className='hint';return}
+    const r=findTag(v);
+    if(r.tag){h.className='hint ok';h.textContent='→ '+r.tag;box.innerHTML=chkCard(r.tag,r.matches);bindSeg('cH');$('#cSave').onclick=()=>chkSave(r.tag,false);return}
+    if(r.matches.length){h.className='hint bad';h.textContent=`${r.matches.length} sheep end in those digits. Pick one or type more.`;
+      box.innerHTML=`<div class="chips">${r.matches.slice(0,10).map(x=>`<button type="button" class="chip" data-pick="${esc(x)}">…${esc(x.slice(-7))} · ${status(S.recs.get(x))}</button>`).join('')}</div>`;return}
+    const nt=newTagFrom(v);if(!nt){h.textContent='';return}
+    h.className='hint bad';h.textContent='Not in the records';box.innerHTML=chkNewCard(nt);bindSeg('cH');$('#cSave').onclick=()=>chkSave(nt,true)};
+  i.addEventListener('input',show);
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}});
+  box.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){i.value=p.dataset.pick;show()}});
+  $('#cPause').onclick=()=>{closeSheet();render(true);toast('Check paused. Open Flock check to carry on.')};
+  $('#cReview').onclick=()=>openSheet(checkReview);
+  setTimeout(()=>i.focus(),50);
+}
+async function chkSave(t,isNew){
+  const c=CHK.s;if(!c)return;const prev=c.seen[t]||null;
+  const h=segVal('cH'),w=$('#cW').checked,v=$('#cV').checked,hf=$('#cHf').checked,note=$('#cN').value.trim(),d=c.date;
+  const parts=[h&&`Health ${h}/5`,w&&'Dewormed',v&&'Vaccinated',hf&&'Hoof trim'].filter(Boolean);
+  let r,back=prev?prev.back:'';
+  if(isNew){
+    if(S.recs.has(t))return toast('That tag is already in the records');
+    const y=+$('#cY').value;
+    r=fill({tag:t,sex:$('#cSex').value,dob:y>1990&&y<=THIS_YEAR?`${y}-05-01`:'',added:d});
+    logEntry(r,'Added during flock check (was not in the records)',d);
+  }else{
+    r=fill(S.recs.get(t));
+    const st=status(r);
+    if(st!=='alive'){back=st==='shipped'?`shipped ${r.shipped}`:`died ${r.died}`;r.shipped='';r.died='';r.cause='';parts.push(`found on the farm (was recorded as ${back})`)}
+  }
+  if(h){r.health=+h;r.healthDate=d}
+  // re-saving a sheep in the same check replaces its earlier ticks instead of counting them twice
+  const adj=(n,now,was)=>Math.max(0,(n||0)+(now?1:0)-(was?1:0));
+  r.deworms=adj(r.deworms,w,prev&&prev.w);r.vacc=adj(r.vacc,v,prev&&prev.v);r.hoof=adj(r.hoof,hf,prev&&prev.hf);
+  if(note)parts.push(note);
+  logEntry(r,`Flock check${prev?' (updated)':''}: ${parts.join(' · ')||'seen'}`,d);
+  try{await saveRec(r)}catch(e){console.error(e);return toast('Could not save')}
+  c.seen[t]={at:new Date().toISOString(),h,w,v,hf,note,back,added:isNew||(prev&&prev.added)||false};CHK.s=c;
+  chkLast=`Last saved: …${esc(t.slice(-7))}${parts.length?' · '+esc(parts.join(' · ')):''}`;
+  if(navigator.vibrate)navigator.vibrate(40);
+  drawSheet();render(true);
+}
+function checkReview(){const c=CHK.s;
+  if(!c)return {title:'Flock check',body:'<p class="muted">No check in progress.</p>'};
+  const notSeen=chkExpected().filter(r=>!c.seen[r.tag]).sort((a,b)=>(KIND_ORDER.indexOf(kind(a))-KIND_ORDER.indexOf(kind(b)))||a.tag.localeCompare(b.tag));
+  const E=Object.entries(c.seen),backs=E.filter(([,x])=>x.back),added=E.filter(([,x])=>x.added);
+  const n=k=>E.filter(([,x])=>x[k]).length;
+  const row=(t,sub,box)=>`<label class="chk-row">${box?`<input type="checkbox" data-ns="${esc(t)}">`:''}${tagHTML(t,{link:false})}<span class="small muted">${sub}</span></label>`;
+  return {title:'Flock check · review',body:`<div class="form">
+    <p class="note">${fmt(E.length)} sheep checked on ${fmtDate(c.date)}: ${n('h')} health scores, ${n('w')} dewormed, ${n('v')} vaccinated${n('hf')?`, ${n('hf')} hoof trims`:''}. All of this is already saved.</p>
+    <section class="block"><div class="sec-head"><h3>Not seen: ${fmt(notSeen.length)}</h3></div>
+      ${notSeen.length?`<p class="small muted" style="margin:0">On the farm in the records but not checked. Tick the ones that are gone, then mark them. Leave any that are just somewhere else (another field, the ram pen).</p>
+      <div class="chips"><button type="button" class="chip" id="cAll">Tick all</button><button type="button" class="chip" id="cNone">Untick all</button></div>
+      <div class="chk-list">${notSeen.map(r=>row(r.tag,`${kind(r)} · ${ageTxt(r)}${r.shipFlag?' · flagged to ship':''}${r.notes?' · '+esc(r.notes):''}`,true)).join('')}</div>
+      ${dateField('cGone','Date they left',c.date)}
+      <div class="actions"><button class="btn" id="cShip">Mark ticked shipped</button><button class="btn danger" id="cDied">Mark ticked died</button></div>`
+      :`<p class="note">Every sheep on the farm in the records was checked.</p>`}
+    </section>
+    ${backs.length?`<section class="block"><h3>Put back on the farm: ${backs.length}</h3><p class="small muted" style="margin:0">Recorded as shipped or dead, but seen in the barn. Already fixed.</p><div class="chk-list">${backs.map(([t,x])=>row(t,'was '+esc(x.back))).join('')}</div></section>`:''}
+    ${added.length?`<section class="block"><h3>Added to the flock: ${added.length}</h3><p class="small muted" style="margin:0">Not in the records before. Open them later to add mother or birth date.</p><div class="chk-list">${added.map(([t])=>row(t,'new')).join('')}</div></section>`:''}
+    <div class="actions"><button class="btn" data-back>Back to checking</button><button class="btn primary" id="cEnd">End the check</button></div>
+    <div id="cEndQ"></div></div>`,
+    after(){
+      const ticked=()=>[...document.querySelectorAll('[data-ns]:checked')].map(x=>x.dataset.ns);
+      const tick=v=>document.querySelectorAll('[data-ns]').forEach(x=>x.checked=v);
+      if($('#cAll')){$('#cAll').onclick=()=>tick(true);$('#cNone').onclick=()=>tick(false);
+        const gone=async how=>{const L=ticked();if(!L.length)return toast('Tick the sheep that are gone first');const d=$('#cGone').value||c.date;
+          await saveMany(L.map(t=>{const r=fill(S.recs.get(t));r.shipFlag=false;
+            if(how==='ship'){r.shipped=d;logEntry(r,'Shipped (not found in flock check)',d)}else{r.died=d;r.cause=r.cause||'Unknown';logEntry(r,'Died — not found in flock check',d)}return r}),
+            `Marked ${L.length} ${how==='ship'?'shipped':'died'}`);drawSheet()};
+        $('#cShip').onclick=()=>gone('ship');$('#cDied').onclick=()=>gone('died')}
+      $('#cEnd').onclick=()=>{const left=chkExpected().filter(r=>!c.seen[r.tag]).length;
+        const end=()=>{CHK.s=null;chkLast='';closeSheet();render(true);toast('Flock check finished')};
+        if(!left)return end();
+        $('#cEndQ').innerHTML=`<p class="note warn">${left} sheep weren’t seen and will stay on the farm in the records.</p><div class="actions"><button class="btn" id="cEndNo">Go back</button><button class="btn primary" id="cEndYes">End anyway</button></div>`;
+        $('#cEndNo').onclick=()=>$('#cEndQ').innerHTML='';$('#cEndYes').onclick=end};
+    }};
+}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
