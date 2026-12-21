@@ -5,27 +5,36 @@
 <title>Belwood Hills Dashboard</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#2d6a4c">
+<meta name="theme-color" content="#f7f6f3">
 <style>
 /* Belwood Hills flock dashboard: read-only statistics from the "Belwood Hills Flock Data" sheet.
    Every chart mark and number opens the sheep behind it in the panel on the right. */
 :root{
   color-scheme:light;
-  --page:#edf0ea; --surface:#ffffff; --surface-2:#f3f5f1; --ink:#191919; --ink2:#666666;
-  --grid:#e7e7e7; --axis:#c2c2c2; --line:rgba(11,11,11,.10); --hover:rgba(11,11,11,.04);
-  --accent:#2d6a4c; --accent-ink:#ffffff; --tag:#f2c426; --tag-ink:#2b2405; --tag-edge:#d6a90f;
+  --page:#f7f6f3; --surface:#ffffff; --surface-2:#f3f1ec; --ink:#1f2a32; --ink2:#5f6b73;
+  --grid:#e7e7e7; --axis:#c2c2c2; --line:rgba(31,42,50,.12); --hover:rgba(31,42,50,.04);
+  --accent:#33414c; --accent-ink:#ffffff; --tag:#f28c28; --tag-ink:#2a1500; --tag-edge:#d06f12;
   --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --other:#a3a3a3;
   --bad:#dc3c3d; --bad-bg:#f6ddd6; --warn-bg:#f7ead2; --warn:#8a5a0e;
   --f:system-ui,-apple-system,"Segoe UI",sans-serif; --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){
+/* Light unless this computer chose Dark or Match computer (settings panel). */
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{
   color-scheme:dark;
-  --page:#0b0f0d; --surface:#191919; --surface-2:#222523; --ink:#efefef; --ink2:#9c9c9c;
+  --page:#12171b; --surface:#191919; --surface-2:#222a30; --ink:#e8ecef; --ink2:#9aa7b0;
   --grid:#303030; --axis:#474747; --line:rgba(255,255,255,.10); --hover:rgba(255,255,255,.05);
-  --accent:#7cc49c; --accent-ink:#0d1a13; --tag:#e5b91c; --tag-ink:#231d03; --tag-edge:#b8920f;
+  --accent:#a9bccb; --accent-ink:#111a20; --tag:#f0943a; --tag-ink:#241200; --tag-edge:#c9741f;
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --other:#6b6b6b;
   --bad:#eb6263; --bad-bg:#3d221c; --warn-bg:#3a2e17; --warn:#e3a84d;
 }}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#12171b; --surface:#191919; --surface-2:#222a30; --ink:#e8ecef; --ink2:#9aa7b0;
+  --grid:#303030; --axis:#474747; --line:rgba(255,255,255,.10); --hover:rgba(255,255,255,.05);
+  --accent:#a9bccb; --accent-ink:#111a20; --tag:#f0943a; --tag-ink:#241200; --tag-edge:#c9741f;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --other:#6b6b6b;
+  --bad:#eb6263; --bad-bg:#3d221c; --warn-bg:#3a2e17; --warn:#e3a84d;
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 var(--f)}
@@ -41,6 +50,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--page);border-bottom
 .slicer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .slicer>span{font-size:12px;font-weight:700;color:var(--ink2);margin-right:2px}
 .slicer>span.sep{width:1px;height:20px;background:var(--line);margin:0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;font-weight:600}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .top .right{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -144,7 +154,7 @@ table.t{border-collapse:collapse;width:100%;font-size:12.5px}
 
 <header class="top" id="top">
   <div class="brand">
-    <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 5h18a3 3 0 0 1 3 3v12a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9V8a3 3 0 0 1 3-3z" fill="var(--tag)" stroke="var(--tag-edge)"/><circle cx="17" cy="10" r="2.3" fill="var(--page)"/><text x="17" y="23" text-anchor="middle" font-family="Consolas,monospace" font-weight="700" font-size="8" fill="var(--tag-ink)">BH</text></svg>
+    <img src="icon.svg" width="34" height="34" alt="" style="border-radius:8px;display:block">
     <div><h1>Belwood Hills</h1><small>Flock dashboard</small></div>
   </div>
   <div class="slicer" id="slicer" role="group" aria-label="Year filter"></div>
@@ -182,6 +192,12 @@ function tagHTML(t){
 }
 
 /* ---------- state & data ---------- */
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){document.documentElement.dataset.theme=store.get('theme','light');
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--page').trim()}
+applyTheme();darkMQ.addEventListener('change',()=>{applyTheme();renderAll()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-thm]');if(!b)return;store.set('theme',b.dataset.thm);
+  document.querySelectorAll('[data-thm]').forEach(x=>x.setAttribute('aria-pressed',x===b));applyTheme();renderAll()});
 const CFG={get url(){return store.get('url','')},get pin(){return store.get('pin','')}};
 const S={recs:[],byTag:new Map(),scans:{},loaded:false,year:store.get('year','all'),start:THIS_YEAR,
   life:store.get('life','all'),syncing:false,err:'',lastSync:store.get('lastSync',''),stack:[],sel:null};
@@ -504,6 +520,7 @@ function settingsForm(){
     <div><button class="btn primary" id="cfgSave">${CFG.url?'Save and refresh':'Connect'}</button></div>
     <div id="cfgOut"></div>
     ${store.get('sheetUrl','')?`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(store.get('sheetUrl',''))}" target="_blank" rel="noopener">Open the Google Sheet</a>`:''}
+    <div><label>Colours</label><div class="chips" id="thm" role="group" aria-label="Colours">${[['light','Light'],['dark','Dark'],['auto','Match computer']].map(([v,l])=>`<button type="button" class="chip" data-thm="${v}" aria-pressed="${store.get('theme','light')===v}">${l}</button>`).join('')}</div></div>
     <p class="muted small" style="margin:0">To install this as a desktop app: in Chrome or Edge, click the install icon at the right of the address bar (or menu → Install). It updates itself whenever the dashboard is changed.</p>
   </div>`;
 }
