@@ -57,7 +57,9 @@ then install as above and reconnect with the Web app URL and PIN.
 - The sync status in the top-right shows when it last synced or how many changes are waiting. Tap it to sync now.
 - You can still edit the Google Sheet directly (keep the column headers as they are). Phones pick up the changes
   at their next sync (every minute while open, and whenever the app is reopened).
-- **Stats** has an All / On farm / Dead / Shipped filter that stays at the top. Every card is labelled with the
+- **Stats** has an All / On farm / Dead / Shipped filter with a year row under it, both staying at the top. For a year,
+  *On farm* means at the end of that year (today, for this year), *Dead* and *Shipped* mean during it, and *All* is
+  the three together. Every card is labelled with the
   sheep it counts, and tapping a number lists those sheep. *Births by year* can be split by ewe and ram lambs or
   by single, twin, triplet and quad.
 - The phone's Back button closes the open panel first, then returns to Stats.
