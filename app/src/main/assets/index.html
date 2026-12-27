@@ -558,6 +558,7 @@ function viewStats(){
   statLists=[];
   const I=S.idx,all=I.all,sc=SCOPES[S.scope]?S.scope:'all',SC=SCOPES[sc],Y=S.year,AY=S.allYears;
   const group=y=>{const b={all:[],alive:[],dead:[],shipped:[]};all.forEach(r=>{const k=y?statusIn(r,y):status(r);if(k){b.all.push(r);b[k].push(r)}});return b};
+  const yrs=I.years.filter(y=>y>=I.start&&y<=THIS_YEAR);
   const by=group(AY?0:Y),now=AY||Y===THIS_YEAR;
   const at=r=>{if(now)return undefined;const l=leftOn(r),end=`${Y}-12-31`;return l&&l<end?l:end};
   const farmTxt=now?'on the farm now':`on the farm at the end of ${Y}`;
@@ -591,7 +592,7 @@ function viewStats(){
   const kidsOf=lit.flatMap(x=>x.l.lambs),lostKids=kidsOf.filter(l=>l.died&&l.dob&&days(l.dob,l.died)<=60);
   const litOf=(a,b)=>lit.filter(x=>x.l.size>=a&&x.l.size<=b),u=L=>[...new Set(L.map(x=>x.r))];
   const litRow=(label,L)=>[label,L.length?`<button class="lnk" data-list="${listRef(T(`Ewes with ${label.toLowerCase()} ${yl}`),u(L))}">${fmt(L.length)}</button>`:'0'];
-  const nol=AY?[]:ewesNoLambs(P,Y,Y-2),nolY=AY?[]:ewesNoLambs(P,Y,Y-1).filter(r=>yr(r.dob)===Y-1);
+  const nol=AY?P.filter(r=>!ewe(r.tag).litters.some(l=>l.year>=I.start)&&yrs.some(y=>ewesNoLambs([r],y,y-2).length)):ewesNoLambs(P,Y,Y-2),nolY=AY?[]:ewesNoLambs(P,Y,Y-1).filter(r=>yr(r.dob)===Y-1);
   let scanRows=[];const scan=!AY&&S.scans[Y];
   if(scan){const ent=Object.entries(scan.n).filter(([t])=>inP.has(t));let match=0,checked=0;
     ent.forEach(([t,n])=>{if(n==null||n==='')return;checked++;const l=ewe(t).litters.find(x=>x.year===Y);if((l?l.size:0)===+n)match++});
@@ -615,7 +616,6 @@ function viewStats(){
   const lost=E.filter(x=>x.e.lost>0).sort((a,b)=>b.e.lost-a.e.lost||a.e.tagged-b.e.tagged);
   const tail=r=>sc==='all'&&status(r)!=='alive'?' · '+STATUS_TXT[status(r)]:'';
 
-  const yrs=I.years.filter(y=>y>=I.start&&y<=THIS_YEAR);
   const surv=[1,2,3].map(n=>{const ls=all.filter(r=>+r.birth===n&&r.dob);const l=ls.filter(r=>r.died&&days(r.dob,r.died)<=60);return {n,ls,l}});
   const some=(n,a,b)=>n===1?a:b;
 
@@ -650,11 +650,11 @@ function viewStats(){
   <section class="block">
     <div class="sec-head"><h2>Lambing, deaths and shipping</h2><span class="muted">${AY?`all years since ${I.start}`:Y}</span></div>
     <div class="grid2">
-      ${card(`Ewes that lambed ${yl}`,only('ewe'),rows([
-        R('Ewes that lambed',lambed,`Ewes that lambed ${yl}`),['Lambs they had',fmt(lambN)],[AY?'Lambs per litter':'Lambs per ewe',lit.length?(lambN/lit.length).toFixed(2):'—'],
+      ${card(`Ewes: lambed or not ${yl}`,only('ewe'),rows([
+        R('Ewes that lambed',lambed,`Ewes that lambed ${yl}`),R('Ewes 2 years+ with no lambs',nol,`Ewes 2 years+ with no lambs ${yl}`),!AY&&R('Yearling ewes with no lambs',nolY,`Yearlings with no lambs ${yl}`),['Lambs they had',fmt(lambN)],[AY?'Lambs per litter':'Lambs per ewe',lit.length?(lambN/lit.length).toFixed(2):'—'],
         litRow('Single births',litOf(1,1)),litRow('Twin births',litOf(2,2)),litRow('Triplets or more',litOf(3,99)),
         [`Their lambs that died within 60 days`,`${num(`Lambs that died within 60 days, born ${yl}`,lostKids)}${kidsOf.length?` <span class="muted small">(${pct(lostKids.length,kidsOf.length)})</span>`:''}`],
-        !AY&&R('Ewes 2 years+ that didn’t lamb',nol,`Ewes 2 years+ that didn’t lamb ${yl}`),!AY&&R('Yearling ewes that didn’t lamb',nolY,`Yearlings that didn’t lamb ${yl}`),...scanRows]))}
+        ...scanRows]))}
       ${card(`Lambs born ${yl}`,only('lamb'),rows([
         R('Lambs',born,`Born ${yl}`),R('Ewe lambs',bSex('F'),`Females born ${yl}`),R('Ram lambs',bSex('M'),`Males born ${yl}`),born.some(r=>!r.sex)&&R('Sex not recorded',bSex(''),`Born ${yl}, sex not recorded`),
         ...(sc==='all'?[R('On the farm now',born.filter(r=>status(r)==='alive'),`Born ${yl}, on farm`),R('Shipped since',born.filter(r=>status(r)==='shipped'),`Born ${yl}, shipped`),R('Died since',born.filter(r=>status(r)==='dead'),`Born ${yl}, dead`)]:[]),
@@ -672,7 +672,7 @@ function viewStats(){
       ${rankCard('Most twins &amp; triplets','Number of multiple births',pro,(x,i)=>rrow(x.r.tag,i,`${[x.e.twins&&x.e.twins+'× twins',x.e.trips&&x.e.trips+'× triplets+'].filter(Boolean).join(' · ')} · ${x.e.born} lambs${tail(x.r)}`,x.e.twins+x.e.trips),'pro',B)}
       ${rankCard('Most lambs raised','Tagged lambs that lived past 60 days',raised,(x,i)=>rrow(x.r.tag,i,`${x.e.raised} of ${x.e.tagged} raised · ${x.e.litters.length} ${some(x.e.litters.length,'litter','litters')}${tail(x.r)}`,x.e.raised),'raised',B)}
       ${rankCard('Most lambs lost','Lambs that died within 60 days',lost,(x,i)=>rrow(x.r.tag,i,`${x.e.lost} of ${x.e.tagged} lost${tail(x.r)}`,x.e.lost),'lost',B)}
-      ${AY?'':rankCard(`No lambs in ${Y}`,`Ewes 2 years or older that were here at lambing`,nol.sort((a,b)=>(a.dob||'').localeCompare(b.dob||'')),(r,i)=>{const s=S.scans[Y]?.n?.[r.tag];const e=ewe(r.tag);return rrow(r.tag,i,`${ageTxt(r)} · ${e.born?e.born+(e.born===1?' lamb':' lambs')+' other years':'never lambed'}${s!=null&&s!==''?` · scanned ${s}`:''}${tail(r)}`,'')},'nol',B)}
+      ${rankCard(`No lambs ${yl}`,AY?'Ewes 2 years or older that were here for a lambing but never had one recorded':'Ewes 2 years or older that were here at lambing',nol.sort((a,b)=>(a.dob||'').localeCompare(b.dob||'')),(r,i)=>{const s=S.scans[Y]?.n?.[r.tag];const e=ewe(r.tag);return rrow(r.tag,i,`${ageTxt(r)} · ${e.born?e.born+(e.born===1?' lamb':' lambs')+' other years':'no lambs recorded'}${s!=null&&s!==''?` · scanned ${s}`:''}${tail(r)}`,'')},'nol',B)}
       ${now&&(sc==='all'||sc==='alive')?rankCard('Needs attention','Low health, repeated deworming, problem notes, lamb losses',att,(x,i)=>rrow(x.r.tag,i,esc(x.why.join(' · ')),x.r.health?x.r.health+'/5':''),'att',badge('alive')):''}
       ${rankCard(`Lambs without a mother, born ${yl}`,'No mother recorded, or the mother’s tag isn’t in the flock',[...orph].sort((a,b)=>(b.dob||'').localeCompare(a.dob||'')),(r,i)=>rrow(r.tag,i,`born ${fmtDate(r.dob)} · ${r.dam?`mother “${esc(r.dam)}” not found`:'no mother recorded'}${tail(r)}`,''),'orph',B,6)}
     </div>
