@@ -12,15 +12,16 @@
   --good:#2b7a4b; --warn:#a86b12; --bad:#b0412b; --good-bg:#e1f0e6; --warn-bg:#f8ecd9; --bad-bg:#f7e0d9;
   --f-display:"Archivo","Arial Narrow",system-ui,sans-serif; --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --r:12px;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --so:#a3a3a3;
 }
 @media (prefers-color-scheme: dark){:root[data-theme="auto"]{
   --bg:#1b2228; --surface:#232c33; --surface-2:#2c3740; --ink:#e8ecef; --muted:#9aa7b0; --line:#34414b;
   --accent:#a9bccb; --accent-ink:#111a20; --tag:#f0943a; --tag-ink:#241200; --tag-edge:#c9741f;
-  --good:#6ec491; --warn:#e3a84d; --bad:#ec806a; --good-bg:#1f3328; --warn-bg:#3a2e17; --bad-bg:#3d221c; color-scheme:dark}}
+  --good:#6ec491; --warn:#e3a84d; --bad:#ec806a; --good-bg:#1f3328; --warn-bg:#3a2e17; --bad-bg:#3d221c; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --so:#6b6b6b; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1b2228; --surface:#232c33; --surface-2:#2c3740; --ink:#e8ecef; --muted:#9aa7b0; --line:#34414b;
   --accent:#a9bccb; --accent-ink:#111a20; --tag:#f0943a; --tag-ink:#241200; --tag-edge:#c9741f;
-  --good:#6ec491; --warn:#e3a84d; --bad:#ec806a; --good-bg:#1f3328; --warn-bg:#3a2e17; --bad-bg:#3d221c; color-scheme:dark}
+  --good:#6ec491; --warn:#e3a84d; --bad:#ec806a; --good-bg:#1f3328; --warn-bg:#3a2e17; --bad-bg:#3d221c; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --so:#6b6b6b; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -82,6 +83,32 @@ a.tag,button.tag{cursor:pointer;text-decoration:none}
 .kpi .v{font-family:var(--f-display);font-weight:800;font-stretch:110%;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi .l{font-size:.8rem;color:var(--muted);font-weight:600}
 .kpi.flag .v{color:var(--warn)}
+.kpi:disabled,.kpi.still{cursor:default}.kpi:disabled{color:inherit}
+.scopebar{gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 6px;font-size:.84rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px}
+.k1{background:var(--s1)}.k2{background:var(--s2)}.k3{background:var(--s3)}.k4{background:var(--s4)}.ko{background:var(--so)}
+.bcols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:8px 14px 12px}
+.bcol{background:none;border:0;padding:0;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.bcol:disabled{cursor:default;color:inherit}
+.bcol .plot{height:200px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line)}
+.bcol .plot b{font-size:.82rem;font-weight:700;padding-bottom:3px}
+.bcol .stk{width:100%;max-width:44px;display:flex;flex-direction:column;gap:2px;border-radius:4px 4px 0 0;overflow:hidden}
+.bcol .stk i{display:block;min-height:2px}
+.bcol .yy{font-size:.78rem;color:var(--muted)}
+.bsw{padding:0 14px 10px}
+.scope{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.scope button{border:0;border-left:1px solid var(--line);background:none;color:inherit;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+.scope button:first-child{border-left:0}
+.scope b{font-family:var(--f-display);font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.scope span{font-size:.82rem;font-weight:600}
+.scope button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.scope-txt{margin:0;font-weight:600}
+.pill.sc-alive{background:var(--good-bg);color:var(--good)}.pill.sc-dead{background:var(--bad-bg);color:var(--bad)}.pill.sc-shipped{background:var(--warn-bg);color:var(--warn)}
+.card-head h3+.pill{margin-right:auto;align-self:center}
+.card-head>p{flex-basis:100%}
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
 
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -102,7 +129,10 @@ a.tag,button.tag{cursor:pointer;text-decoration:none}
 
 /* bars */
 .bars{display:flex;flex-direction:column;gap:6px;padding:4px 14px 14px}
-.bar{display:grid;grid-template-columns:minmax(64px,auto) 1fr 44px;gap:8px;align-items:center;font-size:.86rem}
+.bar{display:grid;grid-template-columns:minmax(64px,34%) 1fr 44px;gap:8px;align-items:center;font-size:.86rem}
+.bar{background:none;border:0;padding:3px 0;color:inherit;text-align:left;width:100%;cursor:pointer}.bar:disabled{cursor:default;color:inherit}
+.bar .track,.bar .fill{display:block}.bar .fill.soft{background:var(--muted);opacity:.55}
+.cols .c i.plain{background:var(--accent)}
 .bar .track{height:14px;background:var(--surface-2);border-radius:4px;overflow:hidden}
 .bar .fill{height:100%;background:var(--accent);border-radius:4px}
 .bar .fill.bad{background:var(--bad)}.bar .fill.warn{background:var(--warn)}
@@ -261,7 +291,7 @@ function tagHTML(t,opts={}){
 
 /* ---------- state ---------- */
 const S={recs:new Map(),scans:{},loaded:false,canWrite:true,
-  tab:store.get('tab','stats'),year:null,filter:store.get('filter','alive'),q:'',sort:'tag',showN:150,stack:[],idx:null};
+  tab:store.get('tab','stats'),year:null,allYears:false,birthSplit:store.get('birthSplit','sex'),scope:store.get('scope','all'),filter:store.get('filter','alive'),q:'',sort:'tag',showN:150,stack:[],idx:null};
 const blank=()=>({tag:'',dam:'',dob:'',sex:'',birth:0,castrated:false,health:0,healthDate:'',deworms:0,vacc:0,hoof:0,shipFlag:false,shipped:'',died:'',cause:'',notes:'',log:[],added:'',updated:''});
 const fill=r=>Object.assign(blank(),r);
 const status=r=>r.died?'dead':r.shipped?'shipped':'alive';
@@ -452,26 +482,18 @@ function guessPrefix(){const c={};[...S.recs.values()].filter(r=>r.dob).sort((a,
   return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||'124000-'}
 
 /* ---------- STATS ---------- */
-function statsFor(Y){
-  const all=S.idx.all;const born=all.filter(r=>yr(r.dob)===Y);
-  const died=all.filter(r=>yr(r.died)===Y);const shipped=all.filter(r=>yr(r.shipped)===Y);
-  const dams=new Set(born.filter(r=>r.dam).map(r=>r.dam));
-  let s=0,t=0,tr=0;dams.forEach(d=>{const l=ewe(d).litters.find(x=>x.year===Y);if(!l)return;if(l.size===1)s++;else if(l.size===2)t++;else tr++});
-  const cls=r=>{const a=r.dob?days(r.dob,r.died)/365.25:null;if(a==null)return 'adult';if(a*365.25<=60)return 'newborn';if(a<1)return 'young';return 'adult'};
-  const dc={newborn:0,young:0,adult:0};died.forEach(r=>dc[cls(r)]++);
-  const months=Array(12).fill(0);died.forEach(r=>{months[+r.died.slice(5,7)-1]++});
-  return {born,died,shipped,dams,s,t,tr,dc,months};
-}
+const SCOPES={all:{l:'All',s:n=>`Every sheep ever recorded: ${n}`,p:'All sheep'},
+  alive:{l:'On farm',s:n=>`Only the ${n} sheep on the farm now`,p:'On farm'},
+  dead:{l:'Dead',s:n=>`Only the ${n} sheep that died`,p:'Dead'},
+  shipped:{l:'Shipped',s:n=>`Only the ${n} sheep that were shipped`,p:'Shipped'}};
+const STATUS_TXT={alive:'on farm',dead:'dead',shipped:'shipped'};
 function aliveOn(r,date){return (!r.dob||r.dob<=date)&&!(r.died&&r.died<=date)&&!(r.shipped&&r.shipped<=date)}
-function ewesNoLambs(Y,maxBornYear){
+function ewesNoLambs(pool,Y,maxBornYear){
   const cut=`${Y}-03-01`;
-  return S.idx.all.filter(r=>r.sex==='F'&&r.dob&&yr(r.dob)<=maxBornYear&&aliveOn(r,cut)&&!ewe(r.tag).litters.some(l=>l.year===Y));
+  return pool.filter(r=>r.sex==='F'&&r.dob&&yr(r.dob)<=maxBornYear&&aliveOn(r,cut)&&!ewe(r.tag).litters.some(l=>l.year===Y));
 }
-function orphans(){
-  const I=S.idx;return I.all.filter(r=>I.tracked.has(yr(r.dob))&&(!r.dam||!S.recs.has(r.dam)));
-}
-function healthRank(){
-  return S.idx.all.filter(r=>status(r)==='alive'&&r.health>0&&(ageAt(r)??2)>=1).map(r=>{const e=ewe(r.tag);
+function healthRank(pool){
+  return pool.filter(r=>r.health>0&&(ageAt(r)??2)>=1).map(r=>{const e=ewe(r.tag);
     const issue=ISSUE.test(r.notes||'')||(r.log||[]).some(x=>ISSUE.test(x.t));
     const surv=e.tagged?e.raised/e.tagged:1;
     const score=r.health*20-Math.max(0,(r.deworms||0)-1)*6-(issue?15:0)+surv*8;
@@ -485,103 +507,173 @@ function attention(){
     const e=r.sex==='F'?ewe(r.tag):null;if(e&&e.lost>=2)why.push(e.lost+' lambs lost');
     return {r,why}}).filter(x=>x.why.length).sort((a,b)=>b.why.length-a.why.length||(a.r.health||9)-(b.r.health||9));
 }
-function prolific(includeGone){
-  return S.idx.all.filter(r=>r.sex==='F'&&(includeGone||status(r)==='alive')).map(r=>({r,e:ewe(r.tag)}))
-    .filter(x=>x.e.twins+x.e.trips>0).sort((a,b)=>(b.e.twins+b.e.trips)-(a.e.twins+a.e.trips)||b.e.trips-a.e.trips||b.e.born-a.e.born);
-}
 
-function rankCard(title,sub,items,rowFn,key,limit=8){
+/* any number on the stats page can be tapped to see the sheep behind it */
+let statLists=[];
+const listRef=(title,recs)=>statLists.push({title,tags:recs.map(r=>r.tag)})-1;
+const num=(title,recs)=>recs.length?`<button class="lnk" data-list="${listRef(title,recs)}">${fmt(recs.length)}</button>`:'0';
+function openList(L){if(!L)return;let n=100;
+  if(L.parts)return openSheet(()=>({title:L.title,body:`<div class="card"><div class="stat-rows" style="padding-top:4px">${L.parts.map((p,i)=>`<div><span class="legend" style="padding:0;font-size:inherit"><span><i class="${p.c}"></i>${p.l}</span></span></div><div>${p.n?`<button class="lnk" data-part="${i}">${fmt(p.n)}</button>`:'0'}</div>`).join('')}<div>Total</div><div>${fmt(L.parts.reduce((a,p)=>a+p.n,0))}</div></div></div>`,after(){document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>openList(L.parts[+b.dataset.part].list))}}));
+  const fn=()=>{const rs=L.tags.map(t=>S.recs.get(t)).filter(Boolean).sort((a,b)=>a.tag.localeCompare(b.tag));
+    return {title:L.title,body:`<p class="muted small" style="margin:0 0 8px">${fmt(rs.length)} sheep. Tap one to open it.</p><div class="card"><div class="rows">${rs.slice(0,n).map(rowHTML).join('')}</div>${rs.length>n?`<button class="more" id="slMore">Show all ${fmt(rs.length)}</button>`:''}</div>`,
+      after(){const b=$('#slMore');if(b)b.onclick=()=>{n=1e6;drawSheet()}}}};
+  openSheet(fn)}
+
+function rankCard(title,sub,items,rowFn,key,badge='',limit=8){
   const open=S['open_'+key];const shown=open?items:items.slice(0,limit);
-  return `<div class="card"><div class="card-head"><h3>${title}</h3><p class="muted small">${sub}</p></div>
-  ${items.length?`<ol class="rank">${shown.map((x,i)=>rowFn(x,i)).join('')}</ol>`:`<p class="muted small" style="padding:0 14px 14px">Nothing to show.</p>`}
+  return `<div class="card"><div class="card-head"><h3>${title}</h3>${badge}<p class="muted small">${sub}</p></div>
+  ${items.length?`<ol class="rank">${shown.map((x,i)=>rowFn(x,i)).join('')}</ol>`:`<p class="muted small" style="padding:0 14px 14px;margin:0">Nothing to show.</p>`}
   ${items.length>limit?`<button class="more" data-toggle="${key}">${open?'Show fewer':`Show all ${fmt(items.length)}`}</button>`:''}</div>`;
 }
 const rrow=(t,i,why,score)=>`<li data-open="${esc(t)}"><span class="n">${i+1}</span>${tagHTML(t,{link:false})}<span class="why">${why}</span><span class="score">${score??''}</span></li>`;
-function barList(rows,cls=''){const max=Math.max(1,...rows.map(r=>r.v));
-  return `<div class="bars">${rows.map(r=>`<div class="bar"><span>${r.l}</span><div class="track"><div class="fill ${r.c||cls}" style="width:${r.v/max*100}%"></div></div><span class="val">${fmt(r.v)}</span></div>`).join('')}</div>`}
+/* rows: {l label, recs, t list title, c colour class} */
+function barList(rows){const max=Math.max(1,...rows.map(r=>r.recs.length));
+  return `<div class="bars">${rows.map(r=>`<button class="bar" ${r.recs.length?`data-list="${listRef(r.t||r.l,r.recs)}"`:'disabled'}><span>${r.l}</span><span class="track"><span class="fill ${r.c||''}" style="width:${r.recs.length/max*100}%"></span></span><span class="val">${fmt(r.recs.length)}</span></button>`).join('')}</div>`}
+function monthCols(recs,field,cls){const m=Array(12).fill(0);recs.forEach(r=>m[+r[field].slice(5,7)-1]++);const mx=Math.max(1,...m);
+  return `<div class="cols" aria-label="By month">${m.map(v=>`<div class="c"><span>${v||''}</span><i class="${cls}" style="height:${v/mx*90}%"></i></div>`).join('')}</div><div class="cols-x">${MONTHS.map(x=>`<span>${x[0]}</span>`).join('')}</div>`}
+/* births by year: stacked columns, split by sex or by litter size */
+const BIRTH_SPLIT={sex:[['Ewe lambs','k1',r=>r.sex==='F'],['Ram lambs','k2',r=>r.sex==='M'],['Sex not recorded','ko',r=>r.sex!=='F'&&r.sex!=='M']],
+  litter:[['Singles','k1',r=>+r.birth===1],['Twins','k2',r=>+r.birth===2],['Triplets','k3',r=>+r.birth===3],['Quads or more','k4',r=>+r.birth>=4],['Not recorded','ko',r=>!(+r.birth>0)]]};
+function birthsChart(P,title){
+  const mode=S.birthSplit==='litter'?'litter':'sex',D=BIRTH_SPLIT[mode].filter(([,,f])=>P.some(r=>yr(r.dob)&&f(r)));
+  const ys=P.map(r=>yr(r.dob)).filter(Boolean);if(!ys.length)return '<p class="muted small" style="padding:0 14px 14px;margin:0">No birth dates recorded.</p>';
+  const hi=Math.max(...ys),lo=Math.max(Math.min(...ys),hi-9),Y=[];for(let y=lo;y<=hi;y++)Y.push(P.filter(r=>yr(r.dob)===y));
+  const mx=Math.max(...Y.map(a=>a.length));
+  return `<div class="chips bsw" role="group" aria-label="Split by"><button class="chip" data-bsplit="sex" aria-pressed="${mode==='sex'}">Ewe / ram lambs</button><button class="chip" data-bsplit="litter" aria-pressed="${mode==='litter'}">Single, twin, triplet, quad</button></div>
+  <div class="legend">${D.map(([l,c])=>`<span><i class="${c}"></i>${l}</span>`).join('')}</div>
+  <div class="bcols">${Y.map((a,i)=>{const y=lo+i,parts=D.map(([l,c,f])=>({l,c,recs:a.filter(f)}));
+    const ref=a.length?statLists.push({title:title(y),parts:parts.map(p=>({l:p.l,c:p.c,list:{title:`${title(y)}: ${p.l.toLowerCase()}`,tags:p.recs.map(r=>r.tag)},n:p.recs.length}))})-1:-1;
+    return `<button class="bcol" ${a.length?`data-list="${ref}"`:'disabled'} aria-label="${y}: ${a.length} born. ${parts.map(p=>p.l+' '+p.recs.length).join(', ')}"><span class="plot">${a.length?`<b>${fmt(a.length)}</b><span class="stk" style="height:${a.length/mx*86}%">${[...parts].reverse().filter(p=>p.recs.length).map(p=>`<i class="${p.c}" style="flex:${p.recs.length} 0 0"></i>`).join('')}</span>`:''}</span><span class="yy">${Y.length>7?'’'+String(y).slice(2):y}</span></button>`}).join('')}</div>`;
+}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 
 function viewStats(){
   if(!S.loaded)return loading();
   if(!S.recs.size)return emptyFlock();
-  const I=S.idx,all=I.all,Y=S.year;
-  const alive=all.filter(r=>status(r)==='alive');
-  const ewes=alive.filter(r=>r.sex==='F'&&(ageAt(r)??2)>=1),lambsNow=alive.filter(r=>yr(r.dob)===THIS_YEAR);
-  const males=alive.filter(r=>r.sex==='M'&&(ageAt(r)??2)>=1),flagged=alive.filter(r=>r.shipFlag);
-  const st=statsFor(Y);const nol=ewesNoLambs(Y,Y-2);const nolY=ewesNoLambs(Y,Y-1).length-nol.length;const orph=orphans();
-  const scan=S.scans[Y];
-  let scanLine='';
-  if(scan){const ent=Object.entries(scan.n);const exp=ent.reduce((a,[,n])=>a+(+n||0),0);
-    let match=0,checked=0;ent.forEach(([t,n])=>{const l=ewe(t).litters.find(x=>x.year===Y);if(n==null||n==='')return;checked++;if((l?l.size:0)===+n)match++});
-    scanLine=`<div>Ewes scanned</div><div>${fmt(ent.length)}</div><div>Lambs expected from scan</div><div>${fmt(exp)}</div><div>Scan matched actual litter</div><div>${pct(match,checked)}</div>`}
-  const lambsPer=st.dams.size?(st.born.filter(r=>r.dam).length/st.dams.size).toFixed(2):'—';
-  // per-year table
-  const yrs=I.years.filter(y=>y>=2018);
-  const yrow=y=>{const s=statsFor(y);return `<tr><td>${y}</td><td>${fmt(s.born.length)}</td><td>${fmt(s.died.length)}</td><td>${fmt(s.shipped.length)}</td><td>${fmt(all.filter(r=>aliveOn(r,`${y}-12-31`)&&(r.dob||'0')<=`${y}-12-31`).length)}</td></tr>`};
-  // survival by litter size
-  const surv=[1,2,3].map(n=>{const ls=all.filter(r=>+r.birth===n&&r.dob&&yr(r.dob)<=THIS_YEAR);const lost=ls.filter(r=>r.died&&days(r.dob,r.died)<=60).length;return {n,total:ls.length,lost}});
-  // ewe age profile
-  const ages={};ewes.forEach(r=>{const y=yr(r.dob)||'?';ages[y]=(ages[y]||0)+1});
-  const hr=healthRank(),att=attention(),pro=prolific(S.proAll);
-  const mx=Math.max(1,...st.months);
+  statLists=[];
+  const I=S.idx,all=I.all,sc=SCOPES[S.scope]?S.scope:'all',SC=SCOPES[sc],Y=S.year,AY=S.allYears;
+  const by={all,alive:[],dead:[],shipped:[]};all.forEach(r=>by[status(r)].push(r));
+  const P=by[sc],inP=new Set(P.map(r=>r.tag));
+  const inY=d=>AY?yr(d)>=I.start:yr(d)===Y,yl=AY?`since ${I.start}`:`in ${Y}`;
+  const badge=k=>`<span class="pill sc-${k}">${SCOPES[k].p}</span>`,B=badge(sc),W='<span class="pill">Whole flock · filter not used</span>';
+  const T=(t)=>sc==='all'?t:`${t} · ${SC.p.toLowerCase()}`;
+  const card=(title,sub,body,b=B,cls='')=>`<div class="card ${cls}"><div class="card-head"><h3>${title}</h3>${b}${sub?`<p class="muted small">${sub}</p>`:''}</div>${body}</div>`;
+  const rows=L=>`<div class="stat-rows">${L.filter(Boolean).map(([a,b])=>`<div>${a}</div><div>${b}</div>`).join('')}</div>`;
+  const R=(label,recs,t)=>[label,num(T(t||label),recs)];
+  const kpi=(label,recs,cls='')=>`<button class="kpi ${cls}" ${recs.length?`data-list="${listRef(T(label),recs)}"`:'disabled'}><span class="v">${fmt(recs.length)}</span><span class="l">${label}</span></button>`;
+  const stat=(v,label)=>`<div class="kpi still"><span class="v">${v}</span><span class="l">${label}</span></div>`;
+  const ageWord=sc==='alive'?'age now':sc==='dead'?'age when they died':sc==='shipped'?'age when shipped':'age now, or when they left';
+
+  // who is in the group
+  const K=k=>P.filter(r=>kind(r)===k);
+  const known=['Ewe','Ram','Wether','Ewe lamb','Ram lamb'],other=P.filter(r=>!known.includes(kind(r)));
+  const ages=P.map(r=>ageAt(r)).filter(a=>a!=null&&a>=0),hs=P.filter(r=>r.health>0);
+  const AG=[['Under 1 year',0,1],['1 year',1,2],['2 years',2,3],['3 years',3,4],['4 years',4,5],['5 years',5,6],['6 years or more',6,99]];
+  const inAge=(r,a,b)=>{const x=ageAt(r);return x!=null&&Math.max(0,x)>=a&&Math.max(0,x)<b};
+  const noAge=P.filter(r=>ageAt(r)==null);
+  const noDob=P.filter(r=>!yr(r.dob));
+  const bornAs=n=>P.filter(r=>n===4?+r.birth>=4:+r.birth===n);
+
+  // lambing: ewes in the group, and lambs in the group
+  const lit=[];P.forEach(r=>{if(r.sex!=='M')ewe(r.tag).litters.forEach(l=>{if(AY?l.year>=I.start:l.year===Y)lit.push({r,l})})});
+  const lambed=[...new Set(lit.map(x=>x.r))],lambN=lit.reduce((a,x)=>a+x.l.size,0);
+  const kidsOf=lit.flatMap(x=>x.l.lambs),lostKids=kidsOf.filter(l=>l.died&&l.dob&&days(l.dob,l.died)<=60);
+  const litOf=(a,b)=>lit.filter(x=>x.l.size>=a&&x.l.size<=b),u=L=>[...new Set(L.map(x=>x.r))];
+  const litRow=(label,L)=>[label,L.length?`<button class="lnk" data-list="${listRef(T(`Ewes with ${label.toLowerCase()} ${yl}`),u(L))}">${fmt(L.length)}</button>`:'0'];
+  const nol=AY?[]:ewesNoLambs(P,Y,Y-2),nolY=AY?[]:ewesNoLambs(P,Y,Y-1).filter(r=>yr(r.dob)===Y-1);
+  let scanRows=[];const scan=!AY&&S.scans[Y];
+  if(scan){const ent=Object.entries(scan.n).filter(([t])=>inP.has(t));let match=0,checked=0;
+    ent.forEach(([t,n])=>{if(n==null||n==='')return;checked++;const l=ewe(t).litters.find(x=>x.year===Y);if((l?l.size:0)===+n)match++});
+    if(ent.length)scanRows=[R('Ewes scanned',ent.map(([t])=>S.recs.get(t)),`Ewes scanned ${yl}`),['Lambs expected from scan',fmt(ent.reduce((a,[,n])=>a+(+n||0),0))],['Scan matched actual litter',pct(match,checked)]]}
+  const born=P.filter(r=>inY(r.dob)),bSex=s=>born.filter(r=>r.sex===s);
+  const orph=born.filter(r=>I.tracked.has(yr(r.dob))&&(!r.dam||!S.recs.has(r.dam)));
+
+  // leaving
+  const died=P.filter(r=>r.died&&inY(r.died)),ship=P.filter(r=>status(r)==='shipped'&&inY(r.shipped));
+  const dAge=r=>{if(!r.dob)return 'x';const d=days(r.dob,r.died);return d<=60?'n':d<365.25?'y':'a'};
+  const causes={};died.forEach(r=>{const c=(r.cause||'').trim(),k=c.toLowerCase()||'~';(causes[k]=causes[k]||{l:c||'Not recorded',recs:[]}).recs.push(r)});
+  const cs=Object.values(causes).sort((a,b)=>b.recs.length-a.recs.length);
+  const topC=cs.length>7?[...cs.slice(0,6),{l:'Other causes',recs:cs.slice(6).flatMap(c=>c.recs)}]:cs;
+  const kindRows=L=>[...known,'Sheep','Lamb'].map(k=>({l:{Ewe:'Ewes',Ram:'Rams',Wether:'Wethers','Ewe lamb':'Ewe lambs','Ram lamb':'Ram lambs',Sheep:'Sex not recorded',Lamb:'Lambs, sex not recorded'}[k],recs:L.filter(r=>kind(r)===k)})).filter(x=>x.recs.length);
+
+  // rankings
+  const hr=healthRank(P),att=attention();
+  const E=P.filter(r=>r.sex==='F').map(r=>({r,e:ewe(r.tag)}));
+  const pro=E.filter(x=>x.e.twins+x.e.trips>0).sort((a,b)=>(b.e.twins+b.e.trips)-(a.e.twins+a.e.trips)||b.e.trips-a.e.trips||b.e.born-a.e.born);
+  const raised=E.filter(x=>x.e.raised>0).sort((a,b)=>b.e.raised-a.e.raised||a.e.lost-b.e.lost);
+  const lost=E.filter(x=>x.e.lost>0).sort((a,b)=>b.e.lost-a.e.lost||a.e.tagged-b.e.tagged);
+  const tail=r=>sc==='all'&&status(r)!=='alive'?' · '+STATUS_TXT[status(r)]:'';
+
+  const yrs=I.years.filter(y=>y>=I.start);
+  const surv=[1,2,3].map(n=>{const ls=all.filter(r=>+r.birth===n&&r.dob);const l=ls.filter(r=>r.died&&days(r.dob,r.died)<=60);return {n,ls,l}});
+  const some=(n,a,b)=>n===1?a:b;
+
   return `
-  <section class="block">
-    <div class="sec-head"><h2>Flock today</h2><span class="muted">${fmtDate(todayISO())}</span></div>
+  <div class="toolbar scopebar">
+    <div class="scope" role="group" aria-label="Which sheep to show">${Object.entries(SCOPES).map(([k,x])=>`<button data-scope="${k}" class="sc-${k}" aria-pressed="${k===sc}"><b>${fmt(by[k].length)}</b><span>${x.l}</span></button>`).join('')}</div>
+    <p class="small scope-txt" aria-live="polite">${SC.s(fmt(P.length))}</p>
+  </div>
+
+  ${P.length?`<section class="block">
+    <div class="sec-head"><h2>Who they are</h2><span class="muted">${ageWord}</span></div>
     <div class="kpis">
-      <button class="kpi" data-goflock="alive"><span class="v">${fmt(alive.length)}</span><span class="l">On the farm</span></button>
-      <button class="kpi" data-goflock="ewes"><span class="v">${fmt(ewes.length)}</span><span class="l">Breeding ewes</span></button>
-      <button class="kpi" data-goflock="lambs"><span class="v">${fmt(lambsNow.length)}</span><span class="l">${THIS_YEAR} lambs</span></button>
-      <button class="kpi" data-goflock="rams"><span class="v">${fmt(males.length)}</span><span class="l">Rams &amp; wethers</span></button>
-      <button class="kpi flag" data-goflock="flagged"><span class="v">${fmt(flagged.length)}</span><span class="l">Flagged to ship</span></button>
-    </div>
-  </section>
-
-  <section class="block">
-    <div class="sec-head"><h2>Year in review</h2></div>
-    <div class="chips" role="group" aria-label="Year">${I.years.filter(y=>y>=I.start).map(y=>`<button class="chip" data-year="${y}" aria-pressed="${y===Y}">${y}</button>`).join('')}</div>
-    <div class="kpis">
-      <div class="kpi"><span class="v">${fmt(st.born.length)}</span><span class="l">Lambs born</span></div>
-      <div class="kpi"><span class="v">${fmt(st.died.length)}</span><span class="l">Died</span></div>
-      <div class="kpi"><span class="v">${fmt(st.shipped.length)}</span><span class="l">Shipped</span></div>
-      <div class="kpi"><span class="v">${lambsPer}</span><span class="l">Lambs per ewe lambed</span></div>
+      ${kpi('Ewes, 1 year+',K('Ewe'))}${kpi('Rams, 1 year+',K('Ram'))}${kpi('Wethers',K('Wether'))}${kpi('Ewe lambs',K('Ewe lamb'))}${kpi('Ram lambs',K('Ram lamb'))}
+      ${other.length?kpi('Sex not recorded',other):''}${sc==='alive'?kpi('Flagged to ship',P.filter(r=>r.shipFlag),'flag'):''}
+      ${stat(ages.length?avg(ages).toFixed(1)+' y':'—','Average age')}${stat(hs.length?avg(hs.map(r=>+r.health)).toFixed(1)+'/5':'—','Average health score')}
     </div>
     <div class="grid2">
-      <div class="card"><div class="card-head"><h3>Lambing ${Y}</h3><p class="muted small">${fmt(st.dams.size)} ewes lambed</p></div>
-        <div class="stat-rows">
-          <div>Single births</div><div>${fmt(st.s)}</div><div>Twin births</div><div>${fmt(st.t)}</div><div>Triplets or more</div><div>${fmt(st.tr)}</div>
-          <div>Mature ewes (2 yr+) that didn't lamb</div><div>${fmt(nol.length)}</div><div>Yearling ewes that didn't lamb</div><div>${fmt(nolY)}</div>${scanLine}
-        </div></div>
-      <div class="card"><div class="card-head"><h3>Deaths ${Y}</h3><p class="muted small">by age at death</p></div>
-        ${barList([{l:'Newborn (≤60 days)',v:st.dc.newborn,c:'bad'},{l:'Under 1 year',v:st.dc.young,c:'warn'},{l:'Adults',v:st.dc.adult}])}
-        <div class="cols" aria-label="Deaths by month">${st.months.map(v=>`<div class="c"><span>${v||''}</span><i style="height:${v/mx*90}%"></i></div>`).join('')}</div>
-        <div class="cols-x">${MONTHS.map(m=>`<span>${m[0]}</span>`).join('')}</div>
-      </div>
+      ${sc==='all'?card('Where they are now','',barList(['alive','shipped','dead'].map(k=>({l:SCOPES[k].l,t:SCOPES[k].l,recs:by[k],c:k==='dead'?'bad':k==='shipped'?'soft':''})))):''}
+      ${card('Age',ageWord,barList([...AG.map(([l,a,b])=>({l,t:T('Age: '+l.toLowerCase()),recs:P.filter(r=>inAge(r,a,b))})),...(noAge.length?[{l:'Not known',t:T('Age not known'),recs:noAge}]:[])]))}
+      ${card('Health and treatments','last score recorded, 5 is best',barList([5,4,3,2,1].map(n=>({l:`Score ${n}`,t:T(`Health score ${n}`),recs:P.filter(r=>+r.health===n),c:n<=2?'bad':n===3?'warn':''})).concat([{l:'No score',t:T('No health score'),recs:P.filter(r=>!(r.health>0)),c:'soft'}]))
+        +rows([R('Dewormed at least once',P.filter(r=>r.deworms>0)),R('Dewormed 3 times or more',P.filter(r=>r.deworms>=3)),R('Vaccinated at least once',P.filter(r=>r.vacc>0)),R('Hoof trimmed at least once',P.filter(r=>r.hoof>0))]))}
+      ${card('Born as','how many were in their litter',barList([['Single',1],['Twin',2],['Triplet',3],['Quad or more',4]].map(([l,n])=>({l,t:T('Born as: '+l.toLowerCase()),recs:bornAs(n)})).concat([{l:'Not recorded',t:T('Litter size not recorded'),recs:P.filter(r=>!(+r.birth>0)),c:'soft'}])))}
     </div>
   </section>
 
   <section class="block">
-    <div class="sec-head"><h2>Rankings</h2><span class="muted">sheep on the farm now unless noted</span></div>
+    <div class="sec-head"><h2>Births by year</h2><span class="muted">tap a column for the numbers</span></div>
+    ${card(sc==='all'?'All lambs born':`Lambs born that are ${sc==='alive'?'on the farm now':sc==='dead'?'now dead':'now shipped'}`,'',birthsChart(P,y=>T(`Born in ${y}`))+`<p class="muted small" style="padding:0 14px 12px;margin:0">Records start in ${I.start}. Earlier years only count sheep that were still in the flock then.${noDob.length?` ${num(T('Birth date not known'),noDob)} more sheep have no birth date.`:''}</p>`)}
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h2>Year in review</h2><span class="muted">${AY?`all years since ${I.start}`:Y}</span></div>
+    <div class="chips" role="group" aria-label="Year">${yrs.map(y=>`<button class="chip" data-year="${y}" aria-pressed="${!AY&&y===Y}">${y}</button>`).join('')}<button class="chip" data-year="all" aria-pressed="${!!AY}">All years</button></div>
     <div class="grid2">
-      ${rankCard('Healthiest sheep','Health score, then fewer dewormings, no problem notes, lambs raised',hr,(x,i)=>rrow(x.r.tag,i,`${kind(x.r)} · ${ageTxt(x.r)} · ${x.r.deworms||0} deworm${x.r.deworms==1?'':'s'}${x.e.tagged?` · ${x.e.raised}/${x.e.tagged} lambs raised`:''}`,x.r.health+'/5'),'hr')}
-      ${rankCard('Most twins &amp; triplets',`<button class="chip" data-proall aria-pressed="${!!S.proAll}">Include sold &amp; dead</button>`,pro,(x,i)=>rrow(x.r.tag,i,`${[x.e.twins&&x.e.twins+'× twins',x.e.trips&&x.e.trips+'× triplets+'].filter(Boolean).join(' · ')} · ${x.e.born} lambs${status(x.r)!=='alive'?' · '+status(x.r):''}`,x.e.twins+x.e.trips),'pro')}
-      ${rankCard(`No lambs in ${Y}`,`Ewes 2 years or older on the farm at lambing${nolY?` · plus ${nolY} yearlings`:''}`,nol.sort((a,b)=>(a.dob||'').localeCompare(b.dob||'')),(r,i)=>{const sc=S.scans[Y]?.n?.[r.tag];const e=ewe(r.tag);return rrow(r.tag,i,`${ageTxt(r)} · ${e.born?e.born+(e.born===1?' lamb':' lambs')+' other years':'never lambed'}${sc!=null&&sc!==''?` · scanned ${sc}`:''}${status(r)!=='alive'?' · '+status(r):''}`,'')},'nol')}
-      ${rankCard('Needs attention','Sheep with low health, repeated deworming, problem notes, lamb losses',att,(x,i)=>rrow(x.r.tag,i,esc(x.why.join(' · ')),x.r.health?x.r.health+'/5':''),'att')}
+      ${card(`Ewes that lambed ${yl}`,sc==='all'?'counts every ewe':`counts only ewes that are ${sc==='alive'?'on the farm now':sc==='dead'?'now dead':'now shipped'}`,rows([
+        R('Ewes that lambed',lambed,`Ewes that lambed ${yl}`),['Lambs they had',fmt(lambN)],[AY?'Lambs per litter':'Lambs per ewe',lit.length?(lambN/lit.length).toFixed(2):'—'],
+        litRow('Single births',litOf(1,1)),litRow('Twin births',litOf(2,2)),litRow('Triplets or more',litOf(3,99)),
+        [`Their lambs that died within 60 days`,`${num(`Lambs that died within 60 days, born ${yl}`,lostKids)}${kidsOf.length?` <span class="muted small">(${pct(lostKids.length,kidsOf.length)})</span>`:''}`],
+        !AY&&R('Ewes 2 years+ that didn’t lamb',nol,`Ewes 2 years+ that didn’t lamb ${yl}`),!AY&&R('Yearling ewes that didn’t lamb',nolY,`Yearlings that didn’t lamb ${yl}`),...scanRows]))}
+      ${card(`Lambs born ${yl}`,sc==='all'?'counts every lamb':`counts only lambs that are ${sc==='alive'?'on the farm now':sc==='dead'?'now dead':'now shipped'}`,rows([
+        R('Lambs',born,`Born ${yl}`),R('Ewe lambs',bSex('F'),`Females born ${yl}`),R('Ram lambs',bSex('M'),`Males born ${yl}`),born.some(r=>!r.sex)&&R('Sex not recorded',bSex(''),`Born ${yl}, sex not recorded`),
+        ...(sc==='all'?[R('On the farm now',born.filter(r=>status(r)==='alive'),`Born ${yl}, on farm`),R('Shipped',born.filter(r=>status(r)==='shipped'),`Born ${yl}, shipped`),R('Dead',born.filter(r=>status(r)==='dead'),`Born ${yl}, dead`)]:[]),
+        R('No mother recorded',orph,`Born ${yl}, no mother recorded`)]))}
+      ${sc==='all'||sc==='dead'?card(`Deaths ${yl}`,`${fmt(died.length)} died`,barList([{l:'Newborn (60 days or less)',recs:died.filter(r=>dAge(r)==='n'),c:'bad'},{l:'Under 1 year',recs:died.filter(r=>dAge(r)==='y'),c:'warn'},{l:'Adults',recs:died.filter(r=>dAge(r)==='a')},{l:'Age not known',recs:died.filter(r=>dAge(r)==='x'),c:'soft'}].filter((x,i)=>i<3||x.recs.length).map(x=>({...x,t:`Deaths ${yl}: ${x.l.toLowerCase()}`})))+monthCols(died,'died','bad'),badge('dead'))
+        +card(`Cause of death ${yl}`,'',died.length?barList(topC.map(c=>({l:esc(c.l),t:`Died ${yl}: ${esc(c.l)}`,recs:c.recs,c:'bad'}))):'<p class="muted small" style="padding:0 14px 14px;margin:0">No deaths.</p>',badge('dead')):''}
+      ${sc==='all'||sc==='shipped'?card(`Shipped ${yl}`,`${fmt(ship.length)} shipped`,(ship.length?barList(kindRows(ship).map(x=>({...x,t:`Shipped ${yl}: ${x.l.toLowerCase()}`}))):'')+monthCols(ship,'shipped','plain'),badge('shipped')):''}
     </div>
   </section>
 
   <section class="block">
-    <div class="sec-head"><h2>Lambs without a mother</h2><span class="muted">born ${[...I.tracked].join(', ')||'—'}</span></div>
-    ${rankCard(`${fmt(orph.length)} lambs`,'No mother recorded, or the mother’s tag isn’t in the flock',orph.sort((a,b)=>(b.dob||'').localeCompare(a.dob||'')),(r,i)=>rrow(r.tag,i,`born ${fmtDate(r.dob)} · ${r.dam?`mother “${esc(r.dam)}” not found`:'no mother recorded'} · ${status(r)}`,''),'orph',6)}
-  </section>
+    <div class="sec-head"><h2>Rankings</h2><span class="muted">over all years</span></div>
+    <div class="grid2">
+      ${rankCard('Best health','Last health score, then fewer dewormings, no problem notes, lambs raised',hr,(x,i)=>rrow(x.r.tag,i,`${kind(x.r)} · ${ageTxt(x.r)} · ${x.r.deworms||0} deworm${x.r.deworms==1?'':'s'}${x.e.tagged?` · ${x.e.raised}/${x.e.tagged} lambs raised`:''}${tail(x.r)}`,x.r.health+'/5'),'hr',B)}
+      ${rankCard('Most twins &amp; triplets','Number of multiple births',pro,(x,i)=>rrow(x.r.tag,i,`${[x.e.twins&&x.e.twins+'× twins',x.e.trips&&x.e.trips+'× triplets+'].filter(Boolean).join(' · ')} · ${x.e.born} lambs${tail(x.r)}`,x.e.twins+x.e.trips),'pro',B)}
+      ${rankCard('Most lambs raised','Tagged lambs that lived past 60 days',raised,(x,i)=>rrow(x.r.tag,i,`${x.e.raised} of ${x.e.tagged} raised · ${x.e.litters.length} ${some(x.e.litters.length,'litter','litters')}${tail(x.r)}`,x.e.raised),'raised',B)}
+      ${rankCard('Most lambs lost','Lambs that died within 60 days',lost,(x,i)=>rrow(x.r.tag,i,`${x.e.lost} of ${x.e.tagged} lost${tail(x.r)}`,x.e.lost),'lost',B)}
+      ${AY?'':rankCard(`No lambs in ${Y}`,`Ewes 2 years or older that were here at lambing`,nol.sort((a,b)=>(a.dob||'').localeCompare(b.dob||'')),(r,i)=>{const s=S.scans[Y]?.n?.[r.tag];const e=ewe(r.tag);return rrow(r.tag,i,`${ageTxt(r)} · ${e.born?e.born+(e.born===1?' lamb':' lambs')+' other years':'never lambed'}${s!=null&&s!==''?` · scanned ${s}`:''}${tail(r)}`,'')},'nol',B)}
+      ${sc==='all'||sc==='alive'?rankCard('Needs attention','Low health, repeated deworming, problem notes, lamb losses',att,(x,i)=>rrow(x.r.tag,i,esc(x.why.join(' · ')),x.r.health?x.r.health+'/5':''),'att',badge('alive')):''}
+      ${rankCard(`Lambs without a mother, born ${yl}`,'No mother recorded, or the mother’s tag isn’t in the flock',[...orph].sort((a,b)=>(b.dob||'').localeCompare(a.dob||'')),(r,i)=>rrow(r.tag,i,`born ${fmtDate(r.dob)} · ${r.dam?`mother “${esc(r.dam)}” not found`:'no mother recorded'}${tail(r)}`,''),'orph',B,6)}
+    </div>
+  </section>`:`<div class="card empty"><p class="muted">No sheep in this group.</p></div>`}
 
   <section class="block">
-    <div class="sec-head"><h2>Year by year</h2></div>
+    <div class="sec-head"><h2>Whole flock over time</h2><span class="muted">the same whichever filter is picked</span></div>
     <div class="grid2">
-      <div class="card scroll-x"><table class="t"><thead><tr><th>Year</th><th>Born</th><th>Died</th><th>Shipped</th><th>On hand 31 Dec</th></tr></thead><tbody>${yrs.filter(y=>y>=I.start).map(yrow).join('')}</tbody></table>
-        <p class="muted small" style="padding:0 14px 12px;margin:0">Records start in ${I.start}. “On hand” counts sheep born by 31 Dec and not yet died or shipped.</p></div>
-      <div class="card"><div class="card-head"><h3>Lamb losses by litter size</h3><p class="muted small">died within 60 days of birth</p></div>
-        <div class="stat-rows">${surv.map(x=>`<div>${['','Singles','Twins','Triplets'][x.n]} <span class="muted small">(${fmt(x.total)} lambs)</span></div><div>${pct(x.lost,x.total)}</div>`).join('')}</div></div>
-      <div class="card"><div class="card-head"><h3>Breeding ewes by birth year</h3><p class="muted small">${fmt(ewes.length)} ewes</p></div>
-        ${barList(Object.keys(ages).sort().map(y=>({l:`${y} <span class="muted small">(${y==='?'?'':THIS_YEAR-y+' y'})</span>`,v:ages[y]})))}</div>
+      ${card('Year by year','',`<div class="scroll-x"><table class="t"><thead><tr><th>Year</th><th>Born</th><th>Died</th><th>Shipped</th><th>On hand 31 Dec</th></tr></thead><tbody>${yrs.map(y=>`<tr><td>${y}</td><td>${fmt(all.filter(r=>yr(r.dob)===y).length)}</td><td>${fmt(all.filter(r=>yr(r.died)===y).length)}</td><td>${fmt(all.filter(r=>status(r)==='shipped'&&yr(r.shipped)===y).length)}</td><td>${fmt(all.filter(r=>aliveOn(r,`${y}-12-31`)).length)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="muted small" style="padding:0 14px 12px;margin:0">Records start in ${I.start}. “On hand” counts sheep not yet died or shipped by 31 Dec.</p>`,W)}
+      ${card('Where each year’s lambs are now','',`<div class="scroll-x"><table class="t"><thead><tr><th>Born</th><th>Lambs</th><th>On farm</th><th>Shipped</th><th>Dead</th></tr></thead><tbody>${yrs.map(y=>{const b=all.filter(r=>yr(r.dob)===y);const c=k=>num(`Born in ${y}, ${STATUS_TXT[k]}`,b.filter(r=>status(r)===k));return `<tr><td>${y}</td><td>${num('Born in '+y,b)}</td><td>${c('alive')}</td><td>${c('shipped')}</td><td>${c('dead')}</td></tr>`}).join('')}</tbody></table></div>`,W)}
+      ${card('Lamb losses by litter size','died within 60 days of birth',rows(surv.map(x=>[`${['','Singles','Twins','Triplets'][x.n]} <span class="muted small">(${fmt(x.l.length)} of ${fmt(x.ls.length)} lambs)</span>`,pct(x.l.length,x.ls.length)])),W)}
     </div>
   </section>`;
 }
@@ -842,14 +934,14 @@ function checkView(){const c=CHK.s;
     <div class="field"><span class="lbl">Tick for every sheep to start with (you can untick one)</span><div class="checks"><label><input type="checkbox" id="cDW"> Dewormed</label><label><input type="checkbox" id="cDV"> Vaccinated</label></div></div>
     <p class="note">${fmt(chkExpected().length)} sheep are on the farm in the records.</p>
     <button class="btn primary block" id="cStart">Start the check</button></div>`,
-    after(){$('#cStart').onclick=()=>{CHK.s={date:$('#cDate').value||todayISO(),started:new Date().toISOString(),w:$('#cDW').checked,v:$('#cDV').checked,seen:{}};chkLast='';drawSheet();render(true)}}};
+    after(){$('#cStart').onclick=()=>{CHK.s={date:$('#cDate').value||todayISO(),started:new Date().toISOString(),w:$('#cDW').checked,v:$('#cDV').checked,seen:{},undo:{}};chkLast='';drawSheet();render(true)}}};
   const seen=Object.keys(c.seen).length,left=chkExpected().filter(r=>!c.seen[r.tag]).length;
   return {title:`Flock check · ${fmtDate(c.date)}`,body:`<div class="form">
     <div class="chk-prog"><span><b>${fmt(seen)}</b> checked</span><span><b>${fmt(left)}</b> on-farm sheep not seen yet</span></div>
     <div class="field"><label for="cT">Tag</label><input type="text" id="cT" class="big" autocomplete="off" inputmode="numeric" placeholder="Last digits or full tag" enterkeyhint="done"><span class="hint" id="cTH"></span></div>
     <div id="cSheep"></div>
     ${chkLast?`<p class="small muted" style="margin:0">${chkLast}</p>`:''}
-    <div class="actions"><button class="btn" id="cPause">Pause</button><button class="btn" id="cReview">Finish &amp; review</button></div></div>`,
+    <div class="actions"><button class="btn" id="cPause">Pause</button><button class="btn" id="cReview">Finish &amp; review</button><button class="btn danger" id="cCancel">Cancel check</button></div></div>`,
     after(){bindCheck()}};
 }
 function chkFields(prev,c){
@@ -892,6 +984,7 @@ function bindCheck(){
   box.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){i.value=p.dataset.pick;show()}});
   $('#cPause').onclick=()=>{closeSheet();render(true);toast('Check paused. Open Flock check to carry on.')};
   $('#cReview').onclick=()=>openSheet(checkReview);
+  $('#cCancel').onclick=()=>{const c=CHK.s;if(!c||!Object.keys(c.seen).length&&!Object.keys(c.undo||{}).length)return chkEnd('Flock check cancelled');openSheet(checkCancel)};
   setTimeout(()=>i.focus(),50);
 }
 async function chkSave(t,isNew){
@@ -915,11 +1008,48 @@ async function chkSave(t,isNew){
   r.deworms=adj(r.deworms,w,prev&&prev.w);r.vacc=adj(r.vacc,v,prev&&prev.v);r.hoof=adj(r.hoof,hf,prev&&prev.hf);
   if(note)parts.push(note);
   logEntry(r,`Flock check${prev?' (updated)':''}: ${parts.join(' · ')||'seen'}`,d);
+  const before=isNew?null:fill(S.recs.get(t));
   try{await saveRec(r)}catch(e){console.error(e);return toast('Could not save')}
+  chkRemember(c,t,before,r);
   c.seen[t]={at:new Date().toISOString(),h,w,v,hf,note,back,added:isNew||(prev&&prev.added)||false};CHK.s=c;
   chkLast=`Last saved: …${esc(t.slice(-7))}${parts.length?' · '+esc(parts.join(' · ')):''}`;
   if(navigator.vibrate)navigator.vibrate(40);
   drawSheet();render(true);
+}
+function chkEnd(msg){CHK.s=null;chkLast='';closeSheet();render(true);toast(msg)}
+/* Remember what the check changed on each sheep, so cancelling can put it back.
+   b = values before the check, a = values the check wrote. */
+const UNDO_FIELDS=['health','healthDate','deworms','vacc','hoof','shipFlag','shipped','died','cause'];
+const same=(x,y)=>String(x||'')===String(y||'');
+function chkRemember(c,tag,before,after){
+  c.undo=c.undo||{};const u=c.undo[tag]=c.undo[tag]||(before?{b:{},a:{}}:{isNew:true,b:{},a:{}});
+  if(before)UNDO_FIELDS.forEach(f=>{if(same(before[f],after[f]))return;if(!(f in u.b))u.b[f]=before[f];u.a[f]=after[f]});
+}
+function checkCancel(){const c=CHK.s;
+  if(!c)return {title:'Flock check',body:'<p class="muted">No check in progress.</p>'};
+  const U=c.undo||{},ent=Object.entries(U),seen=Object.keys(c.seen);
+  const added=ent.filter(([,u])=>u.isNew).length,changed=ent.filter(([,u])=>!u.isNew&&Object.keys(u.b).length).length;
+  const gone=ent.filter(([t,u])=>!u.isNew&&(u.a.shipped||u.a.died)).length,old=seen.filter(t=>!U[t]).length;
+  const n=(k,w)=>`${fmt(k)} ${w}`;
+  return {title:'Cancel the flock check?',body:`<div class="form">
+    <p style="margin:0">${n(seen.length,'sheep checked so far')}. Their details were saved as you went.</p>
+    <div class="chk-card"><h3>Undo everything</h3><p class="small muted" style="margin:0">Puts the flock back as it was before this check: ${n(changed,'sheep')} changed back${gone?` (including ${fmt(gone)} marked shipped or died)`:''}, ${n(added,added===1?'new tag':'new tags')} removed. Anything you changed outside the check stays. Each sheep’s history will still show it was checked.</p>
+      ${old?`<p class="note warn">${n(old,'sheep')} ${old===1?'was':'were'} checked before the app could undo, and will stay as saved.</p>`:''}
+      <button class="btn danger block" id="cxUndo">Cancel and undo</button></div>
+    <div class="chk-card"><h3>Keep what’s saved</h3><p class="small muted" style="margin:0">Stops the check. Health scores, treatments and new tags stay in the records. Sheep not seen stay on the farm.</p>
+      <button class="btn block" id="cxKeep">Cancel, keep changes</button></div>
+    <button class="btn primary block" data-back>Go back to the check</button></div>`,
+    after(){$('#cxKeep').onclick=()=>chkEnd('Flock check cancelled. Saved details kept.');$('#cxUndo').onclick=chkUndo}};
+}
+async function chkUndo(){const c=CHK.s;if(!c)return;
+  const list=[];let kept=0;
+  for(const [t,u] of Object.entries(c.undo||{})){const cur=S.recs.get(t);if(!cur)continue;
+    if(u.isNew){if((S.idx.kids.get(t)||[]).length)kept++;else await removeRec(t);continue}
+    const r=fill(cur);let ch=false;
+    Object.keys(u.b).forEach(f=>{if(same(r[f],u.a[f])){r[f]=u.b[f];ch=true}}); // skip anything edited since
+    if(ch){logEntry(r,'Flock check cancelled: its changes were undone');list.push(r)}}
+  for(const r of list)await saveRec(r);
+  chkEnd(`Flock check cancelled and undone${kept?`. ${kept} new sheep kept because they have lambs`:''}`);
 }
 function checkReview(){const c=CHK.s;
   if(!c)return {title:'Flock check',body:'<p class="muted">No check in progress.</p>'};
@@ -947,8 +1077,8 @@ function checkReview(){const c=CHK.s;
       if($('#cAll')){$('#cAll').onclick=()=>tick(true);$('#cNone').onclick=()=>tick(false);
         const gone=async how=>{const L=ticked();if(!L.length)return toast('Tick the sheep that are gone first');const d=$('#cGone').value||c.date;
           await saveMany(L.map(t=>{const r=fill(S.recs.get(t));r.shipFlag=false;
-            if(how==='ship'){r.shipped=d;logEntry(r,'Shipped (not found in flock check)',d)}else{r.died=d;r.cause=r.cause||'Unknown';logEntry(r,'Died — not found in flock check',d)}return r}),
-            `Marked ${L.length} ${how==='ship'?'shipped':'died'}`);drawSheet()};
+            if(how==='ship'){r.shipped=d;logEntry(r,'Shipped (not found in flock check)',d)}else{r.died=d;r.cause=r.cause||'Unknown';logEntry(r,'Died — not found in flock check',d)}chkRemember(c,t,S.recs.get(t),r);return r}),
+            `Marked ${L.length} ${how==='ship'?'shipped':'died'}`);CHK.s=c;drawSheet()};
         $('#cShip').onclick=()=>gone('ship');$('#cDied').onclick=()=>gone('died')}
       $('#cEnd').onclick=()=>{const left=chkExpected().filter(r=>!c.seen[r.tag]).length;
         const end=()=>{CHK.s=null;chkLast='';closeSheet();render(true);toast('Flock check finished')};
@@ -960,7 +1090,7 @@ function checkReview(){const c=CHK.s;
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab],[data-open],[data-form],[data-act],[data-filter],[data-year],[data-toggle],[data-goflock],[data-proall],[data-showmore],[data-back],[data-close],[data-upd],#cfgSave,#syncNow');
+  const t=e.target.closest('[data-tab],[data-open],[data-form],[data-act],[data-filter],[data-year],[data-toggle],[data-scope],[data-list],[data-bsplit],[data-showmore],[data-back],[data-close],[data-upd],#cfgSave,#syncNow');
   if(!t){if(e.target.id==='sheet')closeSheet();return}
   const d=t.dataset;
   if(d.tab!==undefined&&t.closest('nav.tabs,.empty')){go(d.tab);return}
@@ -971,10 +1101,11 @@ document.addEventListener('click',async e=>{
   if(d.act==='flag'){const r=fill(S.recs.get(d.tag));r.shipFlag=!r.shipFlag;logEntry(r,r.shipFlag?'Flagged to ship':'Shipping flag removed');await saveMany([r],r.shipFlag?'Flagged to ship':'Flag removed');return}
   if(d.act==='shipall')return form('shipall');
   if(d.filter){S.filter=d.filter;S.showN=150;store.set('filter',d.filter);document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===t));renderList();return}
-  if(d.goflock){S.filter=d.goflock;store.set('filter',d.goflock);S.q='';go('flock');return}
-  if(d.year){S.year=+d.year;render();return}
+  if(d.scope){S.scope=d.scope;store.set('scope',d.scope);render();return}
+  if(d.bsplit){S.birthSplit=d.bsplit;store.set('birthSplit',d.bsplit);render();return}
+  if(d.list)return openList(statLists[+d.list]);
+  if(d.year){S.allYears=d.year==='all';if(!S.allYears)S.year=+d.year;render();return}
   if(d.toggle){S['open_'+d.toggle]=!S['open_'+d.toggle];render();return}
-  if(d.proall!==undefined){S.proAll=!S.proAll;render();return}
   if(d.showmore!==undefined){S.showN+=300;renderList();return}
   if(d.upd==='go')return startUpdate();
   if(d.upd==='check')return checkUpdate(true);

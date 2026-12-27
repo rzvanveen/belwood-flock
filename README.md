@@ -57,6 +57,9 @@ then install as above and reconnect with the Web app URL and PIN.
 - The sync status in the top-right shows when it last synced or how many changes are waiting. Tap it to sync now.
 - You can still edit the Google Sheet directly (keep the column headers as they are). Phones pick up the changes
   at their next sync (every minute while open, and whenever the app is reopened).
+- **Stats** has an All / On farm / Dead / Shipped filter that stays at the top. Every card is labelled with the
+  sheep it counts, and tapping a number lists those sheep. *Births by year* can be split by ewe and ram lambs or
+  by single, twin, triplet and quad.
 - The phone's Back button closes the open panel first, then returns to Stats.
 
 ### Flock check (running everything through the barn)
@@ -70,6 +73,8 @@ shared between phones.
 - A sheep recorded as shipped or dead that turns up in the barn is put back on the farm.
 - A tag that isn't in the records can be added on the spot.
 - Saving the same sheep twice updates it rather than counting a deworming twice.
+- **Cancel check** stops early. Either undo everything the check changed (anything edited elsewhere since stays),
+  or stop and keep what was saved.
 - **Finish & review** lists every sheep that is on the farm in the records but wasn't seen. Tick the ones that
   are gone and mark them shipped or died in one go; leave any that are just elsewhere.
 
